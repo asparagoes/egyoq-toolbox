@@ -1,4 +1,4 @@
-import {documentFor,applyStyle,embedImages,loadScript,element,escapeHTML,page,font,colors,ext} from "./core.js";
+import {documentFor,applyStyle,embedImages,loadScript,element,escapeHTML,page,font,colors,ext} from "./core.js?v=20261213-cors";
 const CDN="https://cdn.jsdelivr.net/npm/";
 const mm=2.83464567;
 const zipLib=async()=>{await loadScript("JSZip",CDN+"jszip@3.10.1/dist/jszip.min.js");return new JSZip()};
