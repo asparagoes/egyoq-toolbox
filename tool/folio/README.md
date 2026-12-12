@@ -15,7 +15,7 @@ A lightweight, static article converter for egyoq-toolbox. No build step or back
 - `export.js`: text-based PDF, EPUB, DOCX, Markdown, PNG and HTML
 - `app.js`: UI, queue, preferences and archive orchestration
 
-Dependencies load on demand from version-pinned jsDelivr URLs. Article data is processed in the browser; direct URL and remote-image retrieval requires internet access. There is no proxy or server-side extraction.
+Dependencies load on demand from version-pinned jsDelivr URLs. Article data is processed in the browser; direct URL and remote-image retrieval requires internet access. Optional public URL retrieval uses cors.dev and AllOrigins only if direct retrieval fails. The canonical public URL is sent to the relay without credentials or tracking parameters; private/query-bearing URLs are not relayed. Uncheck the public URL fallback to disable this behavior.
 
 ## Limitations
 - Direct URL requests may be blocked by CORS or access requirements. Use saved HTML or rich-text paste instead.
