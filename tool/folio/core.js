@@ -39,7 +39,49 @@ export async function extract(raw,source="",fallback="Untitled article",kind="ht
  if(!body.textContent.trim()&&!body.querySelector("img"))throw new Error("No article content found.");
  return {title,author,date,publication,subtitle,source,html,history:[]};
 }
-export async function fromURL(url,signal){const source=safeURL(url);if(!source)throw new Error("Invalid HTTP(S) URL");let r;try{r=await fetch(source,{signal,credentials:"omit",referrerPolicy:"no-referrer"})}catch(e){if(e.name==="AbortError")throw e;throw new Error("Website blocked direct import (CORS). Use Paste content or saved HTML.")}if(!r.ok)throw new Error("Website returned HTTP "+r.status);return extract(await r.text(),r.url||source,new URL(source).hostname)}
+// Direct requests first; public article proxies only when enabled.
+// Never send cookies, authorization headers, tracking parameters or private URL tokens.
+export function publicArticleURL(value){
+ const url=safeURL(value);if(!url)throw new Error("Invalid HTTP(S) URL");
+ const u=new URL(url);if(u.username||u.password)throw new Error("URLs containing credentials are not supported.");
+ u.hash="";
+ if((u.hostname==="substack.com"||u.hostname.endsWith(".substack.com"))&&/^\/p\/[^/]+\/?$/.test(u.pathname)){u.search="";return u.href}
+ for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid|ref_src|r|triedRedirect|publication_id|post_id|isFreemail|source|share)$/i.test(k))u.searchParams.delete(k);
+ return u.href
+}
+async function fetchTimed(url,signal,timeout=18000,headers={}){
+ const controller=new AbortController();const abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener("abort",abort,{once:true});
+ let timedOut=false;const timer=setTimeout(()=>{timedOut=true;abort()},timeout);
+ try{const r=await fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",headers});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}const text=await r.text();return {text,url:r.url||url}}
+ catch(e){if(timedOut&&!signal?.aborted)throw new Error("Request timed out");throw e}
+ finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
+}
+async function parseFetched(raw,source){
+ const doc=new DOMParser().parseFromString(raw,"text/html");
+ const body=doc.querySelector(".available-content .body.markup,.body.markup,.post-content,.post-body,article,main");
+ const substack=new URL(source).hostname.endsWith(".substack.com")&&/^\/p\//.test(new URL(source).pathname);
+ if(/^(just a moment|access denied|attention required|verify you are human|too many requests)/i.test(doc.title.trim())||(!body&&substack))throw new Error("Article body not returned (possibly blocked or unavailable)");
+ const item=await extract(raw,source,new URL(source).hostname);
+ const check=new DOMParser().parseFromString(item.html,"text/html");if(!check.body.textContent.trim()&&!check.querySelector("img"))throw new Error("No article content returned.");
+ return item
+}
+export async function fromURL(url,signal,allowProxy=true){
+ const source=publicArticleURL(url);const errors=[];const u=new URL(source);
+ try{const result=await fetchTimed(source,signal,12000);return await parseFetched(result.text,publicArticleURL(result.url))}
+ catch(e){if(signal?.aborted)throw e;if(e.status===401||e.status===402||e.status===403)throw new Error("Article requires access or is blocked (HTTP "+e.status+"). Import your accessible copy instead.");errors.push("Direct: "+e.message)}
+ if(!allowProxy)throw new Error("Direct import failed. Enable public URL fallback or paste the accessible article.");
+ if(u.protocol!=="https:"||u.search||u.hostname==="localhost"||!u.hostname.includes(".")||/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname))throw new Error("For privacy, fallback requires a public HTTPS article URL without query parameters. Use the canonical link or paste content.");
+ const providers=[
+  ["Public HTML relay","https://proxy.cors.dev/?url="+encodeURIComponent(source)],
+  ["Alternate HTML relay","https://api.allorigins.win/raw?url="+encodeURIComponent(source)]
+ ];
+ for(const [name,endpoint] of providers){
+  if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  try{const r=await fetchTimed(endpoint,signal,20000);const item=await parseFetched(r.text,source);item.importMethod=name;return item}
+  catch(e){if(signal?.aborted)throw e;if(e.status===401||e.status===402||e.status===403)throw new Error(name+" returned HTTP "+e.status+". Use your accessible copy; no further relay attempted.");errors.push(name+": "+e.message)}
+ }
+ throw new Error("Could not retrieve the public article. "+errors.join(" | ")+". Paste the complete article or upload saved HTML.")
+}
 export async function fromFile(file){const name=file.name;const kind=/\.m(?:d|arkdown)$/i.test(name)?"markdown":/\.txt$/i.test(name)?"text":"html";return extract(await file.text(),"",name.replace(/\.[^.]+$/,""),kind)}
 export function documentFor(item,s){
  const root=element("article");root.className="folio-doc";root.dataset.theme=s.theme;
