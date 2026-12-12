@@ -37,6 +37,15 @@
     ]
   },
   {
+    "title": "folio. — article converter",
+    "description": "No description provided.",
+    "url": "./tool/folio/",
+    "thumbnail": "./assets/thumbs/default.png",
+    "favicon": "./tool/folio/favicon.svg",
+    "emoji": "",
+    "tags": []
+  },
+  {
     "title": "Grade Calculator",
     "description": "Track subject grades across different terms with weighted categories, transmutation, goals, and autosave.",
     "url": "./tool/grade-calculator/",
