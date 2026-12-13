@@ -33,3 +33,7 @@ After adjusting document settings, click **Update preview**. Export and Print al
 ## Supported article websites
 
 Folio uses site-independent article detection, semantic HTML, common publisher body selectors, Mozilla Readability and standard Open Graph/JSON-LD metadata. It supports public articles from Substack, Medium, news publications, magazines and blogs, provided the server returns accessible article HTML. Standard responsive/lazy-loaded image sources are recognized. JSON-LD is used only for metadata, not hidden full article text. Restricted or subscription-only articles are not unlocked; paste or upload an accessible copy. JavaScript-only pages and publisher access restrictions can prevent automatic extraction. Site-by-site browser testing is still required.
+
+## Document themes
+
+All ten themes share one set of style definitions across the preview and export engines. Themes change heading sizes, colors, paragraph spacing, rules, quotation styling and, for Academic, paragraph indentation. Font selection remains independent. Theme changes refresh the preview immediately; other settings retain the manual refresh button. PDF and raster exports use the themed PDF layout; DOCX and EPUB apply compatible properties and may render differently depending on the reader. Markdown remains unstyled plain text.
