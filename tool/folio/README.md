@@ -29,3 +29,7 @@ Dependencies load on demand from version-pinned jsDelivr URLs. Article data is p
 ## Preview and raster settings
 
 After adjusting document settings, click **Update preview**. Export and Print always use the latest settings, even if the preview has not been manually refreshed. JPEG quality (10–100%) and raster DPI (96, 144, 192, 300) are saved in preferences and profiles. PNG uses lossless compression. Flatten PDF is off by default: ordinary PDFs contain selectable text and links. Turning it on rasterizes the typeset PDF into page images, retaining page sizes but removing searchable/selectable text and interactive links. Canvas limits can reduce effective resolution or require segmented image downloads. Libraries and fonts are loaded on demand over the network.
+
+## Supported article websites
+
+Folio uses site-independent article detection, semantic HTML, common publisher body selectors, Mozilla Readability and standard Open Graph/JSON-LD metadata. It supports public articles from Substack, Medium, news publications, magazines and blogs, provided the server returns accessible article HTML. Standard responsive/lazy-loaded image sources are recognized. JSON-LD is used only for metadata, not hidden full article text. Restricted or subscription-only articles are not unlocked; paste or upload an accessible copy. JavaScript-only pages and publisher access restrictions can prevent automatic extraction. Site-by-site browser testing is still required.
