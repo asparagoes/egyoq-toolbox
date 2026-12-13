@@ -12,7 +12,7 @@ A lightweight, static article converter for egyoq-toolbox. No build step or back
 - `index.html`: accessible interface
 - `styles.css`: responsive interface and document styling
 - `core.js`: sanitized extraction, document model, references and image processing
-- `export.js`: text-based PDF, EPUB, DOCX, Markdown, PNG and HTML
+- `export.js`: text-based PDF, EPUB, DOCX, Markdown, PNG, JPEG and HTML
 - `app.js`: UI, queue, preferences and archive orchestration
 
 Dependencies load on demand from version-pinned jsDelivr URLs. Article data is processed in the browser; direct URL and remote-image retrieval requires internet access. Optional public URL retrieval uses cors.dev and AllOrigins only if direct retrieval fails. The canonical public URL is sent to the relay without credentials or tracking parameters; private/query-bearing URLs are not relayed. Uncheck the public URL fallback to disable this behavior.
@@ -20,8 +20,12 @@ Dependencies load on demand from version-pinned jsDelivr URLs. Article data is p
 ## Limitations
 - Direct URL requests may be blocked by CORS or access requirements. Use saved HTML or rich-text paste instead.
 - Missing remote images are replaced with labeled placeholders and reported.
-- PDF uses embedded Source Serif 4 or Roboto, not the exact original webpage font. Preview/Word use system fonts. Themes approximate their appearance across different formats.
+- PDF and preview support Source Serif 4, Lora, EB Garamond, Libre Baskerville, Noto Serif and Crimson Pro; sans-serif uses Roboto. The selected open-source font is fetched on demand. DOCX specifies the same font name but Word may substitute a font if it is not installed. Themes approximate their appearance across different formats.
 - Vancouver-style references use available anchor text and URL metadata, not automatically verified author/title records.
-- Very long PDFs may be paginated, and long PNGs exported as segmented ZIPs. Multiple separate file downloads are packaged into ZIP to avoid browser blocking.
-- Custom CSS/font uploads and full offline dependencies are not included in this initial version.
+- Very long PDFs may be paginated, and long PNG/JPEG images exported as segmented ZIPs. Multiple separate file downloads are packaged into ZIP to avoid browser blocking.
+- Custom CSS/font uploads and full offline dependencies are not included.
 - Browser rendering and format interoperability need end-to-end verification on Safari and Chrome.
+
+## Preview and raster settings
+
+After adjusting document settings, click **Update preview**. Export and Print always use the latest settings, even if the preview has not been manually refreshed. JPEG quality (10–100%) and raster DPI (96, 144, 192, 300) are saved in preferences and profiles. PNG uses lossless compression. Flatten PDF is off by default: ordinary PDFs contain selectable text and links. Turning it on rasterizes the typeset PDF into page images, retaining page sizes but removing searchable/selectable text and interactive links. Canvas limits can reduce effective resolution or require segmented image downloads. Libraries and fonts are loaded on demand over the network.
