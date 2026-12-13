@@ -1,5 +1,5 @@
-import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont} from "./core.js?v=20261213-export2";
-import {convert,zipLib} from "./export.js?v=20261213-export2";
+import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont} from "./core.js?v=20261213-fonts3";
+import {convert,zipLib} from "./export.js?v=20261213-fonts3";
 const $=id=>document.getElementById(id),key="folio.preferences.v1";
 const clone=v=>JSON.parse(JSON.stringify(v));
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
@@ -13,6 +13,7 @@ function updateSettings(refresh=true){for(const e of document.querySelectorAll("
  $("zipFormats").replaceChildren(...formats.map(f=>{const l=element("label");l.className="check";const c=element("input");c.type="checkbox";c.checked=s.zip.includes(f);c.onchange=()=>{s.zip=c.checked?[...new Set([...s.zip,f])]:s.zip.filter(x=>x!==f);save()};l.append(c,document.createTextNode(f));return l}));
  $("export").textContent="Export "+s.format;$("filenamePreview").textContent=filename(items[selected]||{title:"The Art of Attention",author:"Jane Smith",date:"2026-12-13",publication:"Sunday Journal"},s,s.format,Math.max(1,selected+1));
  $("serifChoice").hidden=s.family!=="serif";
+ $("sansChoice").hidden=s.family!=="sans";
  $("qualityValue").textContent=s.jpegQuality+"%";
  $("pdfOptions").hidden=!(s.format==="PDF"||s.format==="ZIP");
  $("rasterOptions").hidden=!(["PNG","JPEG","ZIP"].includes(s.format)||(s.format==="PDF"&&s.flatten));
