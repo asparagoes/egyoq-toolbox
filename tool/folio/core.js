@@ -29,7 +29,45 @@ export function ensureFont(s){
  }
  return fontLoads.get(name)
 }
-export const colors=s=>s.theme==="Sepia"?["#f7eedc","#493c2c"]:s.theme==="Nord"?["#eceff4","#2e3440"]:["#ffffff","#252525"];
+// One shared theme definition for preview, PDF, HTML, EPUB and Word.
+const baseTheme={bg:"#ffffff",ink:"#252525",heading:"#252525",muted:"#626262",accent:"#555555",rule:"#c5c5c5",quoteBg:"#f4f4f4",titleScale:2,headingScale:1.4,subheadingScale:1.15,paragraphGap:.72,headingGap:1.35,titleAlign:"left",titleRule:false,headingRule:false,quoteItalic:true,indent:0,letterSpacing:-.025};
+export const themes={
+ "Substack":{...baseTheme,heading:"#242424",accent:"#b94d26",titleScale:2.05,headingScale:1.38,paragraphGap:.85,headingGap:1.5,quoteBg:"#f8f5f1"},
+ "Editorial":{...baseTheme,heading:"#26384b",accent:"#486781",rule:"#b0c2d0",quoteBg:"#eff4f7",titleScale:2.5,headingScale:1.52,paragraphGap:.9,headingGap:1.45,titleRule:true},
+ "Classless":{...baseTheme,heading:"#262626",accent:"#444444",titleScale:1.85,headingScale:1.35,paragraphGap:.6,headingGap:1.05,headingRule:true,quoteItalic:false,letterSpacing:0},
+ "GitHub":{...baseTheme,ink:"#24292f",heading:"#24292f",muted:"#57606a",accent:"#0969da",rule:"#d0d7de",quoteBg:"#f6f8fa",titleScale:2,headingScale:1.5,paragraphGap:.8,headingGap:1.35,titleRule:true,headingRule:true,quoteItalic:false,letterSpacing:0},
+ "Academic":{...baseTheme,ink:"#202020",heading:"#202020",accent:"#555555",titleScale:1.8,headingScale:1.25,paragraphGap:.45,headingGap:1.1,titleAlign:"center",indent:1.25,quoteBg:"#fafafa",letterSpacing:0},
+ "Newspaper":{...baseTheme,ink:"#171717",heading:"#171717",accent:"#7e1f21",rule:"#333333",titleScale:2.65,headingScale:1.32,paragraphGap:.55,headingGap:1.05,titleRule:true,quoteBg:"#f4f1ed",letterSpacing:-.035},
+ "Minimal":{...baseTheme,ink:"#383838",heading:"#202020",muted:"#777777",accent:"#747474",rule:"#e2e2e2",quoteBg:"#ffffff",titleScale:1.65,headingScale:1.2,paragraphGap:1,headingGap:1.6,quoteItalic:false,letterSpacing:0},
+ "Sepia":{...baseTheme,bg:"#f7eedc",ink:"#493c2c",heading:"#604124",muted:"#76634d",accent:"#946d3c",rule:"#c7b28e",quoteBg:"#eee2ca",titleScale:2.15,headingScale:1.42,paragraphGap:.85,headingGap:1.4},
+ "Nord":{...baseTheme,bg:"#eceff4",ink:"#2e3440",heading:"#344d69",muted:"#566579",accent:"#4c698c",rule:"#b2bfce",quoteBg:"#e0e7ef",titleScale:2.2,headingScale:1.45,paragraphGap:.8,headingGap:1.4,titleRule:true},
+ "Ink Saver":{...baseTheme,ink:"#000000",heading:"#000000",muted:"#333333",accent:"#000000",rule:"#888888",quoteBg:"#ffffff",titleScale:1.65,headingScale:1.2,paragraphGap:.35,headingGap:.8,quoteItalic:false,letterSpacing:0}
+};
+export const themeFor=s=>themes[s.theme]||themes.Substack;
+export const colors=s=>{const t=themeFor(s);return [t.bg,t.ink]};
+export function themeCSS(s,scope=".folio-doc"){
+ const t=themeFor(s);
+ const q=x=>scope+" "+x;
+ return [
+ scope+"{background:"+t.bg+";color:"+t.ink+"}",
+ q("h1")+"{color:"+t.heading+";font-size:"+t.titleScale+"em;line-height:1.14;letter-spacing:"+t.letterSpacing+"em;text-align:"+t.titleAlign+";margin:0 0 .45em;"+(t.titleRule?"border-bottom:1px solid "+t.rule+";padding-bottom:.28em;":"border-bottom:0;padding-bottom:0;")+"}",
+ q("h2")+"{color:"+t.heading+";font-size:"+t.headingScale+"em;line-height:1.25;margin:"+t.headingGap+"em 0 .45em;"+(t.headingRule?"border-bottom:1px solid "+t.rule+";padding-bottom:.22em;":"border-bottom:0;padding-bottom:0;")+"}",
+ q("h3")+","+q("h4")+","+q("h5")+","+q("h6")+"{color:"+t.heading+";font-size:"+t.subheadingScale+"em;line-height:1.3;margin:"+t.headingGap+"em 0 .35em}",
+ q("p")+"{margin:"+t.paragraphGap+"em 0}",
+ q(".body p")+"{text-indent:"+t.indent+"em}",
+ q(".body li p")+","+q(".body blockquote p")+","+q(".body figure p")+"{text-indent:0}",
+ q(".meta")+","+q("figcaption")+"{color:"+t.muted+";font-size:.82em}",
+ q(".subtitle")+"{color:"+t.muted+";font-size:1.12em;line-height:1.4;text-indent:0}",
+ q("blockquote")+"{background:"+t.quoteBg+";border-left:3px solid "+t.accent+";padding:.5em .8em;margin:1em 0;font-style:"+(t.quoteItalic?"italic":"normal")+"}",
+ q("a")+"{color:"+t.accent+";text-decoration:underline}",
+ q("a.citation")+"{color:"+t.accent+";text-decoration:none}",
+ q(".references")+"{border-top:1px solid "+t.rule+";font-size:.85em}",
+ q("td")+","+q("th")+"{border-color:"+t.rule+"}",
+ q("th")+"{background:"+t.quoteBg+"}",
+ q("pre")+"{background:"+t.quoteBg+"}",
+ q("img")+"{filter:"+(s.theme==="Ink Saver"?"grayscale(1)":"none")+"}"
+ ].join("\n")
+}
 export function element(tag,txt){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e}
 export function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const libraries={};
