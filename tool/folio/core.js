@@ -1,6 +1,6 @@
 // Import and document formatting. Never execute imported HTML.
 const CDN="https://cdn.jsdelivr.net/npm/";
-export const defaults={format:"PDF",batch:"separate",theme:"Substack",family:"serif",serifFont:"Source Serif 4",mode:"continuous",paper:"A5",size:12,line:1.5,margin:15,orientation:"portrait",align:"left",pageNumbers:false,flatten:false,jpegQuality:90,rasterDpi:"192",images:"balanced",quality:"high",links:"sup",source:true,filename:"{title}",remember:true,zip:["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"]};
+export const defaults={format:"PDF",batch:"separate",theme:"Substack",family:"serif",serifFont:"Source Serif 4",sansFont:"Roboto",mode:"continuous",paper:"A5",size:12,line:1.5,margin:15,orientation:"portrait",align:"left",pageNumbers:false,flatten:false,jpegQuality:90,rasterDpi:"192",images:"balanced",quality:"high",links:"sup",source:true,filename:"{title}",remember:true,zip:["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"]};
 export const formats=["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"];
 export const ext={PDF:"pdf",EPUB:"epub",DOCX:"docx",Markdown:"md",PNG:"png",JPEG:"jpg",HTML:"html",ZIP:"zip"};
 export const dimensions={A3:[297,420],A4:[210,297],A5:[148,210],A6:[105,148],Letter:[215.9,279.4],Legal:[215.9,355.6]};
@@ -8,15 +8,18 @@ export const page=s=>s.orientation==="landscape"?[...dimensions[s.paper]].revers
 // Open-source fonts are fetched on demand; the preview and text PDF use the same face.
 export const serifFonts={"Source Serif 4":"source-serif-4","Lora":"lora","EB Garamond":"eb-garamond","Libre Baskerville":"libre-baskerville","Noto Serif":"noto-serif","Crimson Pro":"crimson-pro"};
 export const serifName=s=>Object.hasOwn(serifFonts,s.serifFont)?s.serifFont:"Source Serif 4";
-export const font=s=>s.family==="serif"?'"'+serifName(s)+'", Georgia, serif':"Roboto, Arial, Helvetica, sans-serif";
+export const sansFonts={"Roboto":"roboto","Inter":"inter","Manrope":"manrope","Source Sans 3":"source-sans-3","Open Sans":"open-sans","Atkinson Hyperlegible":"atkinson-hyperlegible","Lato":"lato","Noto Sans":"noto-sans"};
+export const sansName=s=>Object.hasOwn(sansFonts,s.sansFont)?s.sansFont:"Roboto";
+export const fontName=s=>s.family==="serif"?serifName(s):sansName(s);
+export const font=s=>'"'+fontName(s)+'", '+(s.family==="serif"?"Georgia, serif":"Arial, Helvetica, sans-serif");
 export function fontFiles(s){
- const slug=s.family==="serif"?serifFonts[serifName(s)]:"roboto";
+ const slug=s.family==="serif"?serifFonts[serifName(s)]:sansFonts[sansName(s)];
  const base=CDN+"@fontsource/"+slug+"@5/files/"+slug+"-latin-";
  return {normal:base+"400-normal.woff",bold:base+"700-normal.woff",italics:base+"400-italic.woff",bolditalics:base+"700-italic.woff"};
 }
 const fontLoads=new Map();
 export function ensureFont(s){
- const name=s.family==="serif"?serifName(s):"Roboto";
+ const name=fontName(s);
  if(!fontLoads.has(name)){
   const files=fontFiles(s);
   const promise=Promise.all([["normal","400","normal"],["bold","700","normal"],["italics","400","italic"],["bolditalics","700","italic"]].map(async ([k,weight,style])=>{
