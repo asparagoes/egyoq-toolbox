@@ -1,4 +1,4 @@
-import {documentFor,applyStyle,embedImages,loadScript,element,escapeHTML,page,font,colors,ext} from "./core.js?v=20261213-cors";
+import {documentFor,applyStyle,embedImages,loadScript,element,escapeHTML,page,font,colors,ext,serifName,fontFiles,ensureFont} from "./core.js?v=20261213-export2";
 const CDN="https://cdn.jsdelivr.net/npm/";
 const mm=2.83464567;
 const zipLib=async()=>{await loadScript("JSZip",CDN+"jszip@3.10.1/dist/jszip.min.js");return new JSZip()};
@@ -22,15 +22,14 @@ function pdfBlocks(node,s){if(node.nodeType===3){return node.textContent.trim()?
 async function pdf(root,s,title){
  await loadScript("pdfmake",CDN+"pdfmake@0.2.20/build/pdfmake.min.js");
  await loadScript("pdfmake fonts",CDN+"pdfmake@0.2.20/build/vfs_fonts.js");
- const fbase=CDN+"@fontsource/source-serif-4@5.1.0/files/source-serif-4-latin-";
- const fonts={Roboto:{normal:"Roboto-Regular.ttf",bold:"Roboto-Medium.ttf",italics:"Roboto-Italic.ttf",bolditalics:"Roboto-MediumItalic.ttf"},Serif:{normal:fbase+"400-normal.woff",bold:fbase+"700-normal.woff",italics:fbase+"400-italic.woff",bolditalics:fbase+"700-italic.woff"}};
+ const fonts={Selected:fontFiles(s)};
  const [w,h]=page(s).map(x=>x*mm),m=s.margin*mm;
  const [bg,ink]=colors(s);const make=async(mode,face)=>{const dd={info:{title},pageSize:{width:w,height:mode==="continuous"?"auto":h},pageMargins:[m,m,m,m],defaultStyle:{font:face,fontSize:s.size,lineHeight:s.line,color:ink},background:(currentPage,pageSize)=>({canvas:[{type:"rect",x:0,y:0,w:pageSize.width,h:Number.isFinite(pageSize.height)?pageSize.height:(mode==="continuous"?14400:h),color:bg}]}),content:pdfBlocks(root,s),pageBreakBefore:(current,following)=>mode==="paged"&&current.headlineLevel===1&&following.length===0,...(s.pageNumbers&&mode==="paged"?{footer:(n)=>({text:String(n),alignment:"center",fontSize:9,margin:[0,4]})}:{})};
  return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("PDF generation timed out")),45000);try{pdfMake.createPdf(dd,null,fonts).getBlob(b=>{clearTimeout(timer);resolve(b)})}catch(e){clearTimeout(timer);reject(e)}})};
  // Split very long documents to standard pages, rather than creating incompatible tall pages.
  const approx=root.textContent.length/(Math.max(20,(w-2*m)/(s.size*.5)))*s.size*s.line+root.querySelectorAll("img").length*300;
  const mode=s.mode==="continuous"&&approx<12500?"continuous":"paged";
- return make(mode,s.family==="serif"?"Serif":"Roboto");
+ return make(mode,"Selected");
 }
 async function markdown(root){await loadScript("Turndown",CDN+"turndown@7.2.0/dist/turndown.js");const t=new TurndownService({headingStyle:"atx",bulletListMarker:"-",codeBlockStyle:"fenced"});t.addRule("sup",{filter:"sup",replacement:c=>"<sup>"+c+"</sup>"});t.addRule("tables",{filter:"table",replacement:(_,node)=>node.outerHTML+"\n\n"});return textBlob(t.turndown(root),"text/markdown;charset=utf-8")}
 function xml(v){return escapeHTML(v)}
@@ -43,7 +42,7 @@ async function epub(root,s,title,items){
  const uid="urn:uuid:"+crypto.randomUUID();o.file("content.opf",'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">'+uid+'</dc:identifier><dc:title>'+xml(title)+'</dc:title><dc:language>en</dc:language><dc:creator>'+xml(items.length===1?items[0].author:"")+'</dc:creator><meta property="dcterms:modified">'+new Date().toISOString().replace(/\.\d+Z$/,"Z")+'</meta></metadata><manifest><item id="css" href="style.css" media-type="text/css"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+manifest.join("")+'</manifest><spine>'+spine.join("")+'</spine></package>');return z.generateAsync({type:"blob",mimeType:"application/epub+zip",compression:"DEFLATE"});
 }
 async function word(root,s,title){
- const d=await import(CDN+"docx@9.5.1/+esm");const face=s.family==="serif"?"Georgia":"Arial";const sz=Math.round(s.size*2);
+ const d=await import(CDN+"docx@9.5.1/+esm");const face=s.family==="serif"?serifName(s):"Roboto";const sz=Math.round(s.size*2);
  function runs(n,opts={}){if(n.nodeType===3)return [new d.TextRun({text:n.textContent,font:face,size:sz,...opts})];if(n.nodeType!==1)return [];const t=n.tagName,o={...opts};if(["B","STRONG"].includes(t))o.bold=true;if(["I","EM"].includes(t))o.italics=true;if(t==="SUP")o.superScript=true;if(t==="SUB")o.subScript=true;if(t==="BR")return [new d.TextRun({break:1})];if(t==="A"&&/^https?:/.test(n.getAttribute("href")||""))return [new d.ExternalHyperlink({link:n.href,children:[new d.TextRun({text:n.textContent,style:"Hyperlink",font:face,size:sz})]})];return [...n.childNodes].flatMap(c=>runs(c,o))}
  function blocks(n){if(n.nodeType===3)return n.textContent.trim()?[new d.Paragraph({children:runs(n)})]:[];if(n.nodeType!==1)return [];const t=n.tagName;if(t==="IMG"){if(!n.src.startsWith("data:"))return [];const [w,h]=imageFit(n,s).map(a=>a/72*96),r=Math.min(w/n.width,h/n.height,1);return [new d.Paragraph({alignment:d.AlignmentType.CENTER,children:[new d.ImageRun({type:"jpg",data:Uint8Array.from(atob(n.src.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:Math.max(1,Math.round(n.width*r)),height:Math.max(1,Math.round(n.height*r))}})]})]}
  if(t==="TABLE"){const rows=[...n.querySelectorAll("tr")].map(r=>new d.TableRow({children:[...r.children].map(c=>new d.TableCell({children:[new d.Paragraph({children:runs(c)})]}))}));return rows.length?[new d.Table({rows,width:{size:100,type:d.WidthType.PERCENTAGE}})]:[]}
@@ -52,17 +51,60 @@ async function word(root,s,title){
  const hd=/^H[1-6]$/.test(t);return [new d.Paragraph({children:runs(n,hd?{bold:true,size:t==="H1"?sz*2:Math.round(sz*1.35)}:{}),heading:hd?d.HeadingLevel["HEADING_"+t.slice(1)]:undefined,alignment:t==="FIGCAPTION"?d.AlignmentType.CENTER:s.align==="justify"?d.AlignmentType.JUSTIFIED:d.AlignmentType.LEFT,spacing:{after:100,line:Math.round(240*s.line)},keepNext:hd})]}
  const [w,h]=page(s).map(x=>Math.round(x*56.6929)),m=Math.round(s.margin*56.6929);const doc=new d.Document({title,styles:{default:{document:{run:{font:face,size:sz}}}},sections:[{properties:{page:{size:{width:w,height:h},margin:{top:m,bottom:m,left:m,right:m}}},children:blocks(root)}]});return d.Packer.toBlob(doc)
 }
-async function png(root,s,warnings){
- await loadScript("html2canvas",CDN+"html2canvas@1.4.1/dist/html2canvas.min.js");const wrap=element("div");wrap.style.cssText="position:absolute;left:-10000px;top:0;width:"+page(s)[0]*96/25.4+"px;background:"+colors(s)[0]+";";root.style.padding=s.margin+"mm";root.style.width="100%";wrap.append(root);document.body.append(wrap);try{await document.fonts.ready;await Promise.all([...root.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));const h=Math.ceil(root.scrollHeight),w=Math.ceil(root.scrollWidth),scale=2;const maxH=s.mode==="paged"?Math.floor(page(s)[1]*96/25.4):Math.min(3600,Math.floor(12000000/(w*scale*scale)));const parts=[];for(let y=0;y<h;y+=maxH){const canvas=await html2canvas(root,{scale,width:w,height:Math.min(maxH,h-y),y,backgroundColor:colors(s)[0],logging:false});const b=await new Promise(r=>canvas.toBlob(r,"image/png"));canvas.width=canvas.height=1;if(!b)throw new Error("PNG exceeds browser canvas limits");parts.push(b)}if(parts.length===1)return {blob:parts[0],extension:"png"};warnings.push("Long PNG exported in "+parts.length+" segments inside ZIP.");const z=await zipLib();parts.forEach((b,i)=>z.file("page-"+String(i+1).padStart(3,"0")+".png",b));return {blob:await z.generateAsync({type:"blob"}),extension:"zip"}}finally{wrap.remove()}
+// Rasterize the actual exported PDF so page dimensions, font and line breaks agree.
+let pdfjsPromise;
+async function pdfRaster(blob,s,{flatten=false,format="PNG",warnings=[]}={}){
+ const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+ const pdfjs=await (pdfjsPromise??=import(base+"pdf.min.mjs").catch(e=>{pdfjsPromise=null;throw e}));
+ pdfjs.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.mjs";
+ const task=pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
+ const doc=await task.promise;
+ const quality=Math.max(.1,Math.min(1,Number(s.jpegQuality||90)/100));
+ const dpi=Number(s.rasterDpi)||192;
+ const scale=dpi/72;
+ let output=null,parts=[];
+ try{
+  if(flatten){await loadScript("pdf-lib",CDN+"pdf-lib@1.17.1/dist/pdf-lib.min.js");output=await PDFLib.PDFDocument.create()}
+  for(let i=1;i<=doc.numPages;i++){
+   const pg=await doc.getPage(i);
+   const original=pg.getViewport({scale:1});
+   const actualScale=Math.min(scale,4096/original.width);
+   const view=pg.getViewport({scale:actualScale});
+   const width=Math.ceil(view.width),height=Math.ceil(view.height);
+   const tileHeight=Math.max(1,Math.min(4096,Math.floor(10000000/width)));
+   const outPage=flatten?output.addPage([original.width,original.height]):null;
+   for(let top=0;top<height;top+=tileHeight){
+    const canvas=document.createElement("canvas");canvas.width=width;canvas.height=Math.min(tileHeight,height-top);
+    const ctx=canvas.getContext("2d",{alpha:false});
+    try{
+     await pg.render({canvasContext:ctx,viewport:view,transform:[1,0,0,1,0,-top],background:"rgb(255,255,255)"}).promise;
+     const jpeg=flatten||format==="JPEG";
+     const b=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error("Image exceeds browser canvas limits")),jpeg?"image/jpeg":"image/png",jpeg?quality:undefined));
+     if(flatten){
+      const image=await output.embedJpg(await b.arrayBuffer());
+      const y=original.height*(1-Math.min(height,top+canvas.height)/height);
+      const h=original.height*canvas.height/height;
+      outPage.drawImage(image,{x:0,y,width:original.width,height:h});
+     }else parts.push({blob:b,name:"page-"+String(i).padStart(3,"0")+(height>tileHeight?"-part-"+String(Math.floor(top/tileHeight)+1).padStart(2,"0"):"")+"."+(jpeg?"jpg":"png")});
+    }finally{canvas.width=canvas.height=1}
+   }
+   pg.cleanup();
+  }
+  if(flatten)return {blob:new Blob([await output.save()],{type:"application/pdf"}),extension:"pdf"};
+  if(parts.length===1)return {blob:parts[0].blob,extension:format==="JPEG"?"jpg":"png"};
+  warnings.push(format+" exported as "+parts.length+" page/segment images in a ZIP to stay within browser limits.");
+  const z=await zipLib();for(const part of parts)z.file(part.name,part.blob);
+  return {blob:await z.generateAsync({type:"blob"}),extension:"zip"};
+ }finally{await doc.destroy()}
 }
 export async function convert(items,s,format,warnings=[]){
  const root=rootFor(items,s);await embedImages(root,s,warnings);const title=items.length===1?items[0].title:"Article collection";
- if(format==="PDF")return {blob:await pdf(root,s,title),extension:"pdf"};
+ if(format==="PDF"){const blob=await pdf(root,s,title);return s.flatten?pdfRaster(blob,s,{flatten:true,warnings}):{blob,extension:"pdf"}}
  if(format==="DOCX")return {blob:await word(root,s,title),extension:"docx"};
  if(format==="EPUB")return {blob:await epub(root,s,title,items),extension:"epub"};
  if(format==="Markdown")return {blob:await markdown(root),extension:"md"};
  if(format==="HTML")return {blob:textBlob(htmlDoc(root,s,title),"text/html;charset=utf-8"),extension:"html"};
- if(format==="PNG")return png(root,s,warnings);
+ if(format==="PNG"||format==="JPEG"){const blob=await pdf(root,s,title);return pdfRaster(blob,s,{format,warnings})}
  throw new Error("Unsupported export format");
 }
 export {zipLib};
