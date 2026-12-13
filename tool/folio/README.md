@@ -20,7 +20,7 @@ Dependencies load on demand from version-pinned jsDelivr URLs. Article data is p
 ## Limitations
 - Direct URL requests may be blocked by CORS or access requirements. Use saved HTML or rich-text paste instead.
 - Missing remote images are replaced with labeled placeholders and reported.
-- PDF and preview support Source Serif 4, Lora, EB Garamond, Libre Baskerville, Noto Serif and Crimson Pro; sans-serif uses Roboto. The selected open-source font is fetched on demand. DOCX specifies the same font name but Word may substitute a font if it is not installed. Themes approximate their appearance across different formats.
+- PDF and preview support Source Serif 4, Lora, EB Garamond, Libre Baskerville, Noto Serif and Crimson Pro; sans-serif supports Roboto, Inter, Manrope, Source Sans 3, Open Sans, Atkinson Hyperlegible, Lato and Noto Sans. Each category remembers its own selected font. The selected open-source font is fetched on demand. DOCX specifies the same font name but Word may substitute a font if it is not installed. Themes approximate their appearance across different formats.
 - Vancouver-style references use available anchor text and URL metadata, not automatically verified author/title records.
 - Very long PDFs may be paginated, and long PNG/JPEG images exported as segmented ZIPs. Multiple separate file downloads are packaged into ZIP to avoid browser blocking.
 - Custom CSS/font uploads and full offline dependencies are not included.
