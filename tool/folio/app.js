@@ -1,5 +1,5 @@
-import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont} from "./core.js?v=20261213-fonts3";
-import {convert,zipLib} from "./export.js?v=20261213-fonts3";
+import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont} from "./core.js?v=20261213-universal4";
+import {convert,zipLib} from "./export.js?v=20261213-universal4";
 const $=id=>document.getElementById(id),key="folio.preferences.v1";
 const clone=v=>JSON.parse(JSON.stringify(v));
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
