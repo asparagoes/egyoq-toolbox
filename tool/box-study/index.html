@@ -56,17 +56,17 @@ article{flex:1;height:100%}
 #resize:hover{color:var(--a)}
 #dock.compact small{display:none}
 #dock small{margin-top:3px}
-</style>
+#lesson canvas{width:100%;height:150px;cursor:default;background:#f4f1e9;border-radius:9px}#lesson p{font-size:13px;line-height:1.5}#lesson button{margin:7px 0;width:100%}#lesson select,#guideStyle{margin-left:auto;max-width:145px;padding:5px;border:1px solid var(--b);border-radius:6px;background:white}#learn{cursor:pointer}</style>
 <header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
 <main><div id=workspace><div id=dock hidden><section title="Drag to move the pose grid">Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small><div id=sizeRow>Size<input aria-label="Pose grid size" type=range><output></output><div id=resize title="Drag to resize"><svg viewBox="0 0 20 20"><path d="M4 17 17 4M10 17 17 10M16 17 17 16"/></svg></div></div></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
-<aside><section>View</section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section>Guides</section><div id=guides></div></aside></main>
+<aside><section>View</section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section>Guides</section><div id=guides></div><hr><section>Learning mode<input id=learn type=checkbox></section><div id=lesson hidden><canvas id=observer aria-label="Observer and sight line"></canvas><p id=look></p><label>Explain edge<select id=edge></select></label><p id=explain></p><button id=replay>Draw along</button><button id=practice>Practice hidden corner</button><button id=reveal hidden>Reveal answer</button><p id=feedback></p></div></aside></main>
 <script>
 const $=s=>document.querySelector(s),cv=$('article canvas'),c=cv.getContext('2d'),values=[2,2,2,-32,21,0],v=values.slice(),on=[false,false,true,true,false],ranges=[]
 let solid=false,zoom=100
 const opacity=[100,100,85,85,55],opacityFields=[],key='box-study.settings.v1'
-let preferred=0,compact=false,pos=[.02,.9],allFaces=true
+let preferred=0,compact=false,pos=[.02,.9],allFaces=true,guideStyle="cross",learning=false,lessonEdges=[],selectedEdge=0,progress=1,practice=false,answerCorner=null
 function save(){
- try{localStorage.setItem(key,JSON.stringify({preferred,v,on,opacity,pos,allFaces,solid,zoom,visible:!panel.hidden}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({preferred,v,on,opacity,pos,allFaces,guideStyle,solid,zoom,visible:!panel.hidden}))}catch{}
 }
 const sizeInput=$('#sizeRow input'),corner=$('#resize')
 function fitPanel(){
@@ -141,18 +141,20 @@ if(i>=2){
 let r=el.querySelector('input');r.checked=on[i];r.onchange=()=>{on[i]=r.checked;draw()}
 })
 $('#guides').insertAdjacentHTML('beforeend','<label>Guides on all faces<input type=checkbox id=all></label>')
+$('#guides').insertAdjacentHTML('beforeend','<label>Guide style<select id=guideStyle><option value="cross">Horizontal / vertical</option><option value="diagonal">Diagonals</option></select></label>')
+$('#guideStyle').onchange=e=>{guideStyle=e.target.value;lastShape='';draw()}
 $('#all').onchange=e=>{allFaces=e.target.checked;draw()}
 const modes=[...document.querySelectorAll('aside nav button')]
 modes.forEach((b,i)=>b.onclick=()=>{solid=!!i;draw()})
-$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;opacity.splice(0,5,100,100,85,85,55);allFaces=true;preferred=0;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
+$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;guideStyle='cross';lastShape='';opacity.splice(0,5,100,100,85,85,55);allFaces=true;preferred=0;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
 $('#random').onclick=()=>{v.splice(3,3,...[75,65,45].map(a=>Math.round((Math.random()*2-1)*a)));draw()}
-function draw(){fitPanel();syncGrid();place();save()
+function draw(){$('#guideStyle').value=guideStyle;fitPanel();syncGrid();place();save()
 document.querySelectorAll('#guides input[type=checkbox]').forEach((r,i)=>r.checked=i===5?allFaces:on[i])
 opacityFields.forEach((r,i)=>{r.value=opacity[i];r.style.setProperty('--v',opacity[i]+'%');r.nextSibling.value=opacity[i]+'%'})
 ranges.forEach((r,i)=>{r.value=v[i];r.style.setProperty('--v',100*(v[i]-r.min)/(r.max-r.min)+'%');r.nextSibling.value=i<3?v[i].toFixed(1):v[i]+'°'})
 modes.forEach((b,i)=>{b.classList.toggle('active',!!i===solid);b.setAttribute('aria-pressed',!!i===solid)})
 $('#hint').textContent='Y '+v[3]+'°   /   X '+v[4]+'°   /   Z '+v[5]+'°'
-render(c,cv.clientWidth,cv.clientHeight,v,solid,zoom,on,devicePixelRatio)
+render(c,cv.clientWidth,cv.clientHeight,v,solid,zoom,on,devicePixelRatio);if(learning)updateLesson()
 }
 function render(c,W,H,v,solid,zoom,on,d){
 let cv=c.canvas
@@ -186,12 +188,19 @@ for(let i=0;i<6;i++){
  for(let j of [2,3]){
   if(!on[j])continue
   let dir=j===2?(axis===0?2:0):(axis===1?2:1)
-  let edge=sign=>[w,h,l].map((n,k)=>k===axis?n*(i%2?1:-1):k===dir?n*sign:0)
+  let edge=sign=>[w,h,l].map((n,k)=>k===axis?n*(i%2?1:-1):guideStyle==='diagonal'?n*sign*(j===3&&k!==dir?-1:1):k===dir?n*sign:0)
   c.globalAlpha=mini?1:opacity[j]/100*(front[i]?1:.45)
   line([edge(-1),edge(1)].map(rot).map(p),'#db5026',1.8)
  }
 }
 c.globalAlpha=1
+if(!mini&&learning){
+ lessonEdges=[];let projected=pts.map(p)
+ for(let i=0;i<8;i++)for(let j=0;j<3;j++){let b=i^(1<<j);if(b<i)continue;let A=projected[i],B=projected[b];lessonEdges.push({i,b,j,A,B,near:pts[b][2]-pts[i][2],length:Math.hypot(B[0]-A[0],B[1]-A[1]),actual:v[j]})}
+ if(progress<1||practice){c.clearRect(-W/2,-H/2,W,H);let count=progress*12;lessonEdges.forEach((e,n)=>{if(practice&&answerCorner!==null&&(e.i===answerCorner||e.b===answerCorner))return;let t=Math.min(1,Math.max(0,count-n));if(t)line([e.A,e.A.map((x,k)=>x+(e.B[k]-x)*t)],'#302a25',2)})}
+ else {let e=lessonEdges[selectedEdge];if(e)line([e.A,e.B],'#db5026',4)}
+ if(practice&&answerCorner!==null){let q=projected[answerCorner];c.fillStyle='#db5026';c.font='14px Arial';c.fillText('?',q[0]+12,q[1]-12)}
+}
 if(on[1])['#ca3933','#268360','#386cc2'].forEach((color,i)=>{
 let q=t=>p(rot([0,1,2].map(j=>j===i?t:0))),r=radius*1.12
 line([q(-r),q(r)],color,1.6);c.fillStyle=color;c.font='bold 15px Arial';c.fillText('XYZ'[i],...q(r*1.05))})
@@ -236,7 +245,7 @@ function indexFor(angle){return Math.max(-5,Math.min(5,Math.round(angle/15)))}
 function applyPose(x,y){v.splice(3,3,x*15,y*15,0);draw()}
 function syncGrid(){
  if(panel.hidden)return
- let shape=v.slice(0,3).join(',')+compact
+ let shape=v.slice(0,3).join(',')+compact+guideStyle
  if(shape!==lastShape){build();lastShape=shape}
  let x=indexFor(v[3]),y=indexFor(v[4]),exact=v[3]===x*15&&v[4]===y*15&&v[5]===0
  current?.classList.remove('selected')
@@ -268,13 +277,37 @@ for(let row=-5;row<=5;row++)for(let col=-5;col<=5;col++){
  b.onclick=()=>{applyPose(col,row)}
 }
 }
+let animation=0
+const edgeSelect=$('#edge')
+for(let i=0;i<12;i++){let o=document.createElement('option');o.value=i;o.textContent='Edge '+(i+1);edgeSelect.append(o)}
+edgeSelect.onchange=()=>{selectedEdge=+edgeSelect.value;draw()}
+$('#learn').onchange=e=>{learning=e.target.checked;$('#lesson').hidden=!learning;practice=false;progress=1;cancelAnimationFrame(animation);draw()}
+function updateLesson(){
+ let e=lessonEdges[selectedEdge];if(!e)return
+ let same=lessonEdges.filter(x=>x.j===e.j),max=Math.max(...same.map(x=>x.length))
+ $('#explain').textContent='Axis '+ 'XYZ'[e.j]+'. Actual length: '+e.actual.toFixed(1)+' units. On screen: '+Math.round(e.length)+' px ('+Math.round(100*e.length/max)+'% of the longest parallel edge). '+(Math.abs(e.near)<.01?'Both endpoints are equally distant.':(e.near>0?'The second endpoint is nearer.':'The second endpoint is farther away.')+' Nearer points project at a larger scale. The line joins the projected endpoints; its slope depends on their relative positions.')
+ let oc=$('#observer'),w=oc.clientWidth||260,h=150;oc.width=w*devicePixelRatio;oc.height=h*devicePixelRatio;let g=oc.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio)
+ let pitch=v[4]*Math.PI/180,dy=-Math.sin(pitch)*42,ex=58,ey=76,bx=w-48,by=ey+dy
+ function stroke(a,b,color='#302a25'){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle=color;g.lineWidth=1.5;g.stroke()}
+ function circle(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill();g.strokeStyle='#302a25';g.stroke()}
+ g.fillStyle='#db5026';g.beginPath();g.roundRect(23,101,68,48,15);g.fill()
+ circle(30,ey,7,'white');circle(84,ey,7,'white');circle(57,ey,27,'white')
+ circle(49,ey-5+dy*.12,2.5,'#302a25');circle(66,ey-5+dy*.12,2.5,'#302a25');g.beginPath();g.arc(57,ey+5,9,0,Math.PI);g.stroke()
+ g.setLineDash([4,4]);stroke([ex+10,ey-5],[bx,by],'#db5026');stroke([ex+10,ey-5],[bx,ey-5],'#aaa');g.setLineDash([])
+ let a=v[3]*Math.PI/180,dx=12*Math.cos(a),dz=8*Math.sin(a);g.strokeStyle='#302a25';g.strokeRect(bx-15,by-15,30,30);g.strokeRect(bx-15+dx,by-15-dz,30,30);for(let x of [-15,15])for(let y of [-15,15])stroke([bx+x,by+y],[bx+x+dx,by+y-dz])
+ $('#look').textContent=(v[4]>0?'Looking up':v[4]<0?'Looking down':'Looking level')+' · schematic observer. Compare the orange sight line with the horizontal eye-level reference.'
+}
+$('#replay').onclick=()=>{practice=false;answerCorner=null;$('#reveal').hidden=true;$('#feedback').textContent='Follow the edges as they appear.';cancelAnimationFrame(animation);progress=0;let start=performance.now();function tick(t){progress=Math.min(1,(t-start)/6500);draw();if(progress<1)animation=requestAnimationFrame(tick)}animation=requestAnimationFrame(tick)}
+$('#practice').onclick=()=>{cancelAnimationFrame(animation);progress=1;practice=true;let depths=Array(8).fill(0);lessonEdges.forEach(e=>{depths[e.b]+=e.near;depths[e.i]-=e.near});answerCorner=depths.indexOf(Math.min(...depths));$('#reveal').hidden=false;$('#feedback').textContent='Imagine the three missing edges meeting at the far corner. Sketch them before revealing.';draw()}
+$('#reveal').onclick=()=>{practice=false;answerCorner=null;$('#reveal').hidden=true;$('#feedback').textContent='Check the three parallel edge families and where they meet.';draw()}
+cv.addEventListener('click',e=>{if(!learning||practice||progress<1)return;let r=cv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let best=Infinity;lessonEdges.forEach((q,i)=>{let dx=q.B[0]-q.A[0],dy=q.B[1]-q.A[1],t=Math.max(0,Math.min(1,((x-q.A[0])*dx+(y-q.A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-q.A[0]-t*dx,y-q.A[1]-t*dy);if(d<best){best=d;selectedEdge=i}});edgeSelect.value=selectedEdge;draw()})
 let visible=false
 try{visible=localStorage.getItem('poseGrid')==='true'}catch{}
 try{
  let a=JSON.parse(localStorage.getItem(key))
  if(a&&a.v.length===6&&a.on.length===5&&a.opacity.length===5&&a.pos.length===2){
   v.splice(0,6,...a.v);on.splice(0,5,...a.on);opacity.splice(0,5,...a.opacity)
-  preferred=Number(a.preferred)||0;pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;visible=a.visible
+  preferred=Number(a.preferred)||0;pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;guideStyle=a.guideStyle==='diagonal'?'diagonal':'cross';visible=a.visible
  }
 }catch{}
 toggleGrid(visible)
