@@ -1,0 +1,174 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Box Study</title>
+<meta name="description" content="Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.">
+<meta name="tool:description" content="Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.">
+<meta name="tool:tags" content="art,drawing,reference,3d,perspective,box">
+<meta name="tool:emoji" content="📦">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#282722;font:16px Arial,sans-serif;background:#faf9f5;--a:#db5026;--b:#deddd6}
+header,button,label,section,footer,nav{display:flex;align-items:center}header{height:72px;background:#fffefa;padding:0 26px;border-bottom:1px solid var(--b);gap:10px}strong{font-size:22px;letter-spacing:-1px;margin-right:auto}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}header>svg{width:34px;height:36px}
+button{font:bold 14px Arial;color:inherit;background:transparent;border:1px solid var(--b);border-radius:9px;padding:10px 15px;gap:8px;cursor:pointer;justify-content:center}button:hover{filter:brightness(.94);background:#eee}#random{background:#272622;color:white;border-color:#272622}
+main{display:grid;grid-template-columns:1fr 320px;height:calc(100dvh - 72px)}article{position:relative;min-width:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+aside{background:#fffefa;border-left:1px solid var(--b);padding:4px 25px;overflow:auto}section{justify-content:space-between;margin:23px 0 16px;font-weight:bold;letter-spacing:-.35px}section+nav{background:#efeee9;border-radius:9px;padding:4px}nav button{flex:1;border:none;padding:8px;font-weight:500;color:#666}nav .active{background:white;box-shadow:0 1px 4px #0002;color:black;font-weight:bold}
+hr{border:none;border-top:1px solid var(--b);margin:23px 0 0}label{gap:12px;font-size:14px;min-height:39px;cursor:pointer}label span{width:45px}input{cursor:pointer;margin:0;appearance:none}input[type=range]{flex:1;min-width:40px;height:4px;border-radius:4px;background:linear-gradient(to right,var(--a) var(--v),#e7e5de var(--v))}input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:white;border:2px solid var(--a);box-shadow:0 1px 3px #0002}input[type=text]{cursor:text;color:inherit;font:13px monospace;text-align:center;width:48px;border:1px solid var(--b);padding:6px 0;border-radius:6px}input[type=checkbox]{margin-left:auto;background:#d6d5cf;width:35px;padding:3px;border-radius:14px}input:checked{background:var(--a)}input[type=checkbox]:before{display:block;content:'';background:white;border-radius:100%;height:15px;width:15px}input:checked:before{margin-left:auto}
+footer,#hint{position:absolute;pointer-events:none;gap:9px;color:#68665d;font-size:14px}footer{bottom:26px;justify-content:center;width:100%}footer svg{width:22px;height:22px}#hint{top:24px;left:24px;font:13px monospace}aside{padding-bottom:22px}
+@media(max-width:760px){header{padding:0 12px;height:58px;gap:6px}strong{font-size:19px}header button{padding:9px;font-size:13px}#reset{font-size:0;gap:0}main{display:block;height:auto}article{height:48dvh;position:sticky;top:0;background:#faf9f5;z-index:1;border-bottom:1px solid var(--b)}aside{border:0}footer{bottom:10px;font-size:13px}#hint{top:12px;left:12px}section{margin:16px 0 10px}}
+
+#zoom{position:absolute;right:14px;top:14px;background:#fffefa;border:1px solid var(--b);border-radius:9px}
+#zoom button{border:none;padding:8px 10px;font-size:19px}
+#zoom input{border:0;width:40px;font-size:15px;padding:0;background:none;text-align:right}
+#zoom span{font-size:13px;margin-right:5px}
+@media(max-width:760px){#zoom{top:6px;right:6px}input[type=text],#zoom input{font-size:16px}#hint{font-size:12px;top:18px}}
+
+#board{display:grid;grid-template-columns:repeat(11,1fr)}
+#board button{padding:0;min-width:0;border:1px solid #eeeae3;border-radius:3px}
+#board canvas{width:100%;height:auto;cursor:pointer;touch-action:auto}
+#board button:hover,#board .selected{background:#ffe5d2;border-color:#db5026}
+#poses{padding:6px 10px;color:#b13916}
+
+#workspace{min-width:0;min-height:0;display:flex;align-items:center;container-type:inline-size}
+article{flex:1;height:100%}
+#dock{width:min(34cqw,380px,65vh);padding:9px;background:#fffefa;border:1px solid var(--b);border-radius:12px;margin-left:10px}
+#dock section{margin:0 0 6px;font-size:14px}
+#position{font:12px monospace}
+#close{padding:2px 6px;font-size:18px}
+#dock small{display:block;font-size:12px;margin-top:7px;text-align:center}
+#board .selected{outline:2px solid #dc4e21;outline-offset:-2px;background:#ffbb91}
+@container(max-width:640px){#hint{top:65px;left:14px}footer{font-size:12px}}
+@media(max-width:760px){#workspace{display:flex;flex-direction:column-reverse;position:sticky;top:0;z-index:1;background:#faf9f5}article{position:relative;flex:none;width:100%}#dock{width:min(94vw,36dvh);margin:0 auto;padding:5px}#dock:not([hidden])+article{height:34dvh}#hint{display:none}#dock small{display:none}}
+</style>
+<header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
+<main><div id=workspace><div id=dock hidden><section>Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
+<aside><section>View</section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section>Guides</section><div id=guides></div></aside></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('article canvas'),c=cv.getContext('2d'),values=[2,2.4,2,-32,21,0],v=values.slice(),on=[false,false,true,true,false],ranges=[]
+let solid=false,zoom=100
+const z=$('#zoom input')
+function scale(n){zoom=Math.max(20,Math.min(500,Math.round(n)));z.value=zoom;draw()}
+$('#zoom button').onclick=()=>scale(zoom-10)
+$('#zoom button:last-child').onclick=()=>scale(zoom+10)
+function editable(field,apply,restore){
+ field.onfocus=()=>field.select()
+ field.onblur=()=>{let t=field.value.trim().replace(',','.').replace(/[°%]$/,'');if(t&&Number.isFinite(+t))apply(+t);restore()}
+ field.onkeydown=e=>{if(e.key==='Escape')restore();if(['Escape','Enter'].includes(e.key))field.blur()}
+}
+editable(z,scale,()=>z.value=zoom)
+cv.addEventListener('wheel',e=>{e.preventDefault();scale(zoom*Math.exp(-Math.max(-.3,Math.min(.3,e.deltaY*(e.ctrlKey?.012:.002)))))},{passive:false})
+;['Width','Height','Depth','Yaw','Pitch','Roll'].forEach((name,i)=>{
+let el=document.createElement('label')
+el.innerHTML='<span>'+name+'</span><input aria-label="'+name+'" type=range '+(i<3?'min=.4 max=5 step=.1':'min=-180 max=180')+'><input type=text aria-label="'+name+' value" inputmode="'+(i<3?'decimal':'text')+'">'
+$(i<3?'#dims':'#angles').append(el)
+let r=ranges[i]=el.querySelector('input')
+let field=r.nextSibling
+editable(field,n=>{r.value=n;v[i]=+r.value},draw)
+r.oninput=()=>{v[i]=+r.value;draw()}
+})
+;['Grid','Axes','Horizontal line','Vertical line','Floor'].forEach((name,i)=>{
+let el=document.createElement('label')
+el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+['M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21','M12 2V13L3 19M12 13L21 19','M2 12H22M12 5V6M12 18V19','M12 2V22M5 12H6M18 12H19','M2 13L12 7 22 13 12 19ZM7 10L17 16M7 16L17 10'][i]+'"/></svg>'+name+'<input type=checkbox>'
+$('#guides').append(el)
+let r=el.querySelector('input');r.checked=on[i];r.onchange=()=>{on[i]=r.checked;draw()}
+})
+const modes=[...document.querySelectorAll('aside nav button')]
+modes.forEach((b,i)=>b.onclick=()=>{solid=!!i;draw()})
+$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;document.querySelectorAll('[type=checkbox]').forEach((r,i)=>on[i]=r.checked=i===2||i===3);draw()}
+$('#random').onclick=()=>{v.splice(3,3,...[75,65,45].map(a=>Math.round((Math.random()*2-1)*a)));draw()}
+function draw(){syncGrid()
+ranges.forEach((r,i)=>{r.value=v[i];r.style.setProperty('--v',100*(v[i]-r.min)/(r.max-r.min)+'%');r.nextSibling.value=i<3?v[i].toFixed(1):v[i]+'°'})
+modes.forEach((b,i)=>{b.classList.toggle('active',!!i===solid);b.setAttribute('aria-pressed',!!i===solid)})
+$('#hint').textContent='Y '+v[3]+'°   /   X '+v[4]+'°   /   Z '+v[5]+'°'
+render(c,cv.clientWidth,cv.clientHeight,v,solid,zoom,on,devicePixelRatio)
+}
+function render(c,W,H,v,solid,zoom,on,d){
+let cv=c.canvas
+cv.width=W*d;cv.height=H*d;c.scale(d,d);c.translate(W/2,H/2);c.lineJoin='round'
+let [w,h,l]=v.map(x=>x/2),[a,b,g]=v.slice(3).map(x=>x*Math.PI/180),{sin:S,cos:C}=Math
+function rot([x,y,z]){
+let u=x*C(a)+z*S(a),t=z*C(a)-x*S(a),j=y*C(b)-t*S(b)
+return [u*C(g)-j*S(g),u*S(g)+j*C(g),y*S(b)+t*C(b)]}
+let radius=Math.hypot(w,h,l),D=radius*4.7,k=zoom/100*Math.min(W*.405,H*.373)/Math.max(radius,1.65)
+function p([x,y,z]){let f=k*D/(D-z);return [x*f,-y*f]}
+function line(points,color,width=1,fill=null){c.beginPath();points.forEach(q=>c.lineTo(...q));if(fill){c.closePath();c.fillStyle=fill;c.fill()}c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+if(on[0])for(let i=0;i<Math.max(W,H)/2;i+=36)for(let s of [-1,1]){
+line([[i*s,-H],[i*s,H]],'#e6e4dc');line([[-W,i*s],[W,i*s]],'#e6e4dc')}
+let pts=Array.from({length:8},(_,i)=>rot([i&1?w:-w,i&2?h:-h,i&4?l:-l]))
+if(on[4]){
+let y=Math.min(...pts.map(q=>q[1])),f=(x,z)=>p([x,y,z])
+for(let i=-12;i<=12;i++){let m=i*radius/4;line([f(m,-3*radius),f(m,3*radius)],'#c9c6bb');line([f(-3*radius,m),f(3*radius,m)],'#c9c6bb')}}
+let faces=[[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[0,1,3,2],[4,5,7,6]]
+let front=faces.map((face,i)=>rot([0,1,2].map(j=>j===(i>>1)?i%2?1:-1:0))[2]*D>[w,h,l][i>>1])
+for(let pass of [false,true])faces.forEach((face,i)=>{
+if(front[i]!==pass||(!pass&&solid))return
+let q=face.map(n=>p(pts[n]))
+if(pass)line(q,'transparent',0,solid?['#c38260','#ce8863','#a96140','#ffe0be','#dfa27a','#ffb68b'][i]:i===5?'#ff955b38':'#ecaa7620')
+line([...q,q[0]],pass?'#302a25':'#99877b',pass?2.5:1.15)
+})
+function guide(x,y,z,X,Y,Z){line([[x,y,z],[X,Y,Z]].map(rot).map(p),'#db5026',1.8)}
+if(!solid||front[5]){
+if(on[2])guide(-w,0,l,w,0,l)
+if(on[3])guide(0,-h,l,0,h,l)}
+if(on[1])['#ca3933','#268360','#386cc2'].forEach((color,i)=>{
+let q=t=>p(rot([0,1,2].map(j=>j===i?t:0))),r=radius*1.12
+line([q(-r),q(r)],color,1.6);c.fillStyle=color;c.font='bold 15px Arial';c.fillText('XYZ'[i],...q(r*1.05))})
+}
+let drag,base
+const touches=new Map()
+function distance(){let [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)||1}
+cv.onpointerdown=e=>{touches.set(e.pointerId,e);if(touches.size===2)base=zoom/distance();cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,v[3],v[4]]}
+const wrap=n=>Math.round(n-360*Math.floor((n+180)/360))
+cv.onpointermove=e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,e)
+if(touches.size>=2)return scale(base*distance())
+if(drag&&cv.hasPointerCapture(e.pointerId)){v[3]=wrap(drag[2]+(e.clientX-drag[0])*.5);v[4]=wrap(drag[3]+(e.clientY-drag[1])*.5);draw()}}
+cv.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null}
+cv.onkeydown=e=>{let i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);if(i>=0){e.preventDefault();let j=i<2?3:4;v[j]=wrap(v[j]+(i%2?5:-5));draw()}}
+const panel=$('#dock'),board=$('#board')
+let lastShape='',current
+function toggleGrid(show){
+ panel.hidden=!show
+ $('#poses').setAttribute('aria-expanded',show)
+ $('#poses').lastChild.textContent=show?'Hide grid':'Pose grid'
+ try{localStorage.setItem('poseGrid',String(show))}catch{}
+ draw()
+}
+$('#poses').onclick=()=>toggleGrid(panel.hidden)
+$('#close').onclick=()=>toggleGrid(false)
+function indexFor(angle){return Math.max(-5,Math.min(5,Math.round(angle/15)))}
+function applyPose(x,y){v.splice(3,3,x*15,y*15,0);draw()}
+function syncGrid(){
+ if(panel.hidden)return
+ let shape=v.slice(0,3).join(',')
+ if(shape!==lastShape){build();lastShape=shape}
+ let x=indexFor(v[3]),y=indexFor(v[4]),exact=v[3]===x*15&&v[4]===y*15&&v[5]===0
+ current?.classList.remove('selected')
+ current?.removeAttribute('aria-current')
+ current=board.children[(y+5)*11+x+5]
+ current.classList.add('selected')
+ current.setAttribute('aria-current','true')
+ $('#position').textContent=(exact?'':'Nearest · ')+(y+6)+' / '+(x+6)
+}
+document.addEventListener('keydown',e=>{
+ let i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)
+ if(i<0||!(e.metaKey||e.ctrlKey)||e.altKey||e.shiftKey||e.target.matches('input[type=text],textarea,[contenteditable]'))return
+ e.preventDefault();e.stopPropagation()
+ let x=indexFor(v[3]),y=indexFor(v[4]),step=i%2?1:-1
+ if(i<2)x+=step;else y+=step
+ applyPose(Math.max(-5,Math.min(5,x)),Math.max(-5,Math.min(5,y)))
+},true)
+function build(){
+board.replaceChildren()
+for(let row=-5;row<=5;row++)for(let col=-5;col<=5;col++){
+ let b=document.createElement('button'),yaw=col*15,pitch=row*15
+ b.title='Yaw '+yaw+'°, pitch '+pitch+'°'
+ b.setAttribute('aria-label',b.title)
+ b.classList.toggle('selected',yaw===v[3]&&pitch===v[4])
+ let mini=document.createElement('canvas')
+ mini.width=mini.height=150
+ b.append(mini);board.append(b)
+ render(mini.getContext('2d'),150,150,[...v.slice(0,3),yaw,pitch,0],false,100,[false,false,true,true,false],1)
+ b.onclick=()=>{applyPose(col,row)}
+}
+}
+let visible=false
+try{visible=localStorage.getItem('poseGrid')==='true'}catch{}
+toggleGrid(visible)
+new ResizeObserver(draw).observe(cv)
+</script></html>
