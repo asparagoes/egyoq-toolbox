@@ -44,18 +44,63 @@ article{flex:1;height:100%}
 .opacity output{width:38px;text-align:right}
 .opacity input{width:50px}
 @media(max-width:760px){#workspace{position:sticky}#dock:not([hidden])+article{height:55dvh}#dock{width:min(62cqw,35dvh)}}
+#dock{min-width:0;padding:7px}
+#dock section{gap:3px;white-space:nowrap;font-size:13px}
+#dock section:before{font-size:16px}
+#dock.compact #position{font-size:11px}
+#sizeRow{display:flex;align-items:center;gap:8px;font-size:12px;color:#59564e;margin-top:4px;height:26px}
+#sizeRow input{min-width:35px;width:50px}
+#sizeRow output{font-variant-numeric:tabular-nums}
+#resize{display:grid;place-items:center;width:30px;height:30px;margin-right:-5px;cursor:nwse-resize;touch-action:none;user-select:none}
+#resize svg{width:20px;height:20px}
+#resize:hover{color:var(--a)}
+#dock.compact small{display:none}
+#dock small{margin-top:3px}
 </style>
 <header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
-<main><div id=workspace><div id=dock hidden><section title="Drag to move the pose grid">Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
+<main><div id=workspace><div id=dock hidden><section title="Drag to move the pose grid">Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small><div id=sizeRow>Size<input aria-label="Pose grid size" type=range><output></output><div id=resize title="Drag to resize"><svg viewBox="0 0 20 20"><path d="M4 17 17 4M10 17 17 10M16 17 17 16"/></svg></div></div></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
 <aside><section>View</section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section>Guides</section><div id=guides></div></aside></main>
 <script>
 const $=s=>document.querySelector(s),cv=$('article canvas'),c=cv.getContext('2d'),values=[2,2,2,-32,21,0],v=values.slice(),on=[false,false,true,true,false],ranges=[]
 let solid=false,zoom=100
 const opacity=[100,100,85,85,55],opacityFields=[],key='box-study.settings.v1'
-let pos=[.02,.9],allFaces=true
+let preferred=0,compact=false,pos=[.02,.9],allFaces=true
 function save(){
- try{localStorage.setItem(key,JSON.stringify({v,on,opacity,pos,allFaces,solid,zoom,visible:!panel.hidden}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({preferred,v,on,opacity,pos,allFaces,solid,zoom,visible:!panel.hidden}))}catch{}
 }
+const sizeInput=$('#sizeRow input'),corner=$('#resize')
+function fitPanel(){
+ if(panel.hidden)return
+ let max=Math.max(155,Math.min(540,area.clientWidth-8,area.clientHeight-94))
+ let min=Math.min(200,max)
+ let width=Math.round(Math.max(min,Math.min(max,preferred||Math.min(340,Math.max(235,area.clientWidth*.32)))))
+ compact=width<280
+ panel.classList.toggle('compact',compact)
+ panel.style.width=width+'px'
+ sizeInput.max=max;sizeInput.min=min;sizeInput.value=width
+ sizeInput.style.setProperty('--v',100*(width-min)/(max-min||1)+'%')
+ sizeInput.nextSibling.value=width+'px'
+}
+function resizeTo(n,x,y){
+ preferred=Math.max(+sizeInput.min,Math.min(+sizeInput.max,n))
+ fitPanel()
+ let rx=area.clientWidth-panel.offsetWidth,ry=area.clientHeight-panel.offsetHeight
+ pos=[rx>0?Math.min(1,Math.max(0,x/rx)):pos[0],ry>0?Math.min(1,Math.max(0,y/ry)):pos[1]]
+ syncGrid();place();save()
+}
+sizeInput.oninput=()=>resizeTo(+sizeInput.value,panel.offsetLeft,panel.offsetTop)
+let sizing
+corner.onpointerdown=e=>{
+ e.preventDefault()
+ sizing={x:e.clientX,y:e.clientY,w:panel.offsetWidth,left:panel.offsetLeft,top:panel.offsetTop}
+ corner.setPointerCapture(e.pointerId)
+}
+corner.onpointermove=e=>{
+ if(!sizing||!corner.hasPointerCapture(e.pointerId))return
+ let dx=e.clientX-sizing.x,dy=e.clientY-sizing.y
+ resizeTo(sizing.w+(Math.abs(dx)>=Math.abs(dy)?dx:dy),sizing.left,sizing.top)
+}
+corner.onlostpointercapture=()=>sizing=null
 function place(){
  if(panel.hidden)return
  panel.style.left=Math.round(pos[0]*(area.clientWidth-panel.offsetWidth))+'px'
@@ -99,9 +144,9 @@ $('#guides').insertAdjacentHTML('beforeend','<label>Guides on all faces<input ty
 $('#all').onchange=e=>{allFaces=e.target.checked;draw()}
 const modes=[...document.querySelectorAll('aside nav button')]
 modes.forEach((b,i)=>b.onclick=()=>{solid=!!i;draw()})
-$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;opacity.splice(0,5,100,100,85,85,55);allFaces=true;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
+$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;opacity.splice(0,5,100,100,85,85,55);allFaces=true;preferred=0;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
 $('#random').onclick=()=>{v.splice(3,3,...[75,65,45].map(a=>Math.round((Math.random()*2-1)*a)));draw()}
-function draw(){syncGrid();place();save()
+function draw(){fitPanel();syncGrid();place();save()
 document.querySelectorAll('#guides input[type=checkbox]').forEach((r,i)=>r.checked=i===5?allFaces:on[i])
 opacityFields.forEach((r,i)=>{r.value=opacity[i];r.style.setProperty('--v',opacity[i]+'%');r.nextSibling.value=opacity[i]+'%'})
 ranges.forEach((r,i)=>{r.value=v[i];r.style.setProperty('--v',100*(v[i]-r.min)/(r.max-r.min)+'%');r.nextSibling.value=i<3?v[i].toFixed(1):v[i]+'°'})
@@ -132,7 +177,7 @@ for(let pass of [false,true])faces.forEach((face,i)=>{
 if(front[i]!==pass||(!pass&&solid))return
 let q=face.map(n=>p(pts[n]))
 if(pass)line(q,'transparent',0,solid?['#c38260','#ce8863','#a96140','#ffe0be','#dfa27a','#ffb68b'][i]:i===5?'#ff955b38':'#ecaa7620')
-line([...q,q[0]],pass?'#302a25':'#99877b',pass?2.5:1.15)
+line([...q,q[0]],pass?'#302a25':'#99877b',pass?(compact&&cv!==$('article canvas')?5:2.5):1.15)
 })
 const mini=cv!==document.querySelector('article canvas')
 for(let i=0;i<6;i++){
@@ -191,7 +236,7 @@ function indexFor(angle){return Math.max(-5,Math.min(5,Math.round(angle/15)))}
 function applyPose(x,y){v.splice(3,3,x*15,y*15,0);draw()}
 function syncGrid(){
  if(panel.hidden)return
- let shape=v.slice(0,3).join(',')
+ let shape=v.slice(0,3).join(',')+compact
  if(shape!==lastShape){build();lastShape=shape}
  let x=indexFor(v[3]),y=indexFor(v[4]),exact=v[3]===x*15&&v[4]===y*15&&v[5]===0
  current?.classList.remove('selected')
@@ -199,7 +244,7 @@ function syncGrid(){
  current=board.children[(y+5)*11+x+5]
  current.classList.add('selected')
  current.setAttribute('aria-current','true')
- $('#position').textContent=(exact?'':'Nearest · ')+(y+6)+' / '+(x+6)
+ $('#position').textContent=(exact?'':compact?'≈ ':'Nearest · ')+(y+6)+' / '+(x+6)
 }
 document.addEventListener('keydown',e=>{
  let i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)
@@ -219,7 +264,7 @@ for(let row=-5;row<=5;row++)for(let col=-5;col<=5;col++){
  let mini=document.createElement('canvas')
  mini.width=mini.height=150
  b.append(mini);board.append(b)
- render(mini.getContext('2d'),150,150,[...v.slice(0,3),yaw,pitch,0],false,100,[false,false,true,true,false],1)
+ render(mini.getContext('2d'),150,150,[...v.slice(0,3),yaw,pitch,0],compact,compact?110:100,[false,false,!compact,!compact,false],1)
  b.onclick=()=>{applyPose(col,row)}
 }
 }
@@ -229,7 +274,7 @@ try{
  let a=JSON.parse(localStorage.getItem(key))
  if(a&&a.v.length===6&&a.on.length===5&&a.opacity.length===5&&a.pos.length===2){
   v.splice(0,6,...a.v);on.splice(0,5,...a.on);opacity.splice(0,5,...a.opacity)
-  pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;visible=a.visible
+  preferred=Number(a.preferred)||0;pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;visible=a.visible
  }
 }catch{}
 toggleGrid(visible)
