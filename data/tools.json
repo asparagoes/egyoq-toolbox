@@ -1,5 +1,21 @@
 [
   {
+    "title": "Box Study",
+    "description": "Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.",
+    "url": "./tool/box-study/",
+    "thumbnail": "./assets/thumbs/default.png",
+    "favicon": "./tool/box-study/favicon.svg",
+    "emoji": "📦",
+    "tags": [
+      "art",
+      "drawing",
+      "reference",
+      "3d",
+      "perspective",
+      "box"
+    ]
+  },
+  {
     "title": "FB DP Preview",
     "description": "Upload your cover photo and profile picture to see how they crop and align across Facebook desktop, mobile, and feed posts.",
     "url": "./tool/fb-dp-preview/",
