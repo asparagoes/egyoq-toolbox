@@ -81,7 +81,7 @@ footer svg{width:22px;height:22px}
 .panel.floating.active{z-index:5}
 .panel.moving{will-change:transform;box-shadow:0 10px 32px #3d2b1424}
 .panel .bar{flex:none;min-width:0;gap:2px;height:42px;padding:0 7px;white-space:nowrap;user-select:none;touch-action:none;font-size:14px;font-weight:bold;letter-spacing:-.25px}
-.floating .bar{cursor:default;-webkit-touch-callout:none;-webkit-user-select:none}
+.floating .bar{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none}
 .floating .bar .grip{cursor:grab}
 .panel.moving .bar{cursor:grabbing}
 .grip{display:flex;align-items:center;color:#9c968a;margin-right:4px}
@@ -166,6 +166,7 @@ footer svg{width:22px;height:22px}
 #positions button[aria-pressed=false] .check{visibility:hidden}
 .menuGroup{margin-top:6px;padding-top:6px;border-top:1px solid #e9e5dc}
 .menuGroup label{padding:0 8px;font-size:13px;gap:8px}
+#holdOption{min-height:33px}
 .menuGroup output{font-size:12px;color:var(--muted)}
 @media(hover:hover){
  button:enabled:hover{background:#f1eee7}
@@ -389,6 +390,7 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
         <button id="join"></button>
       </div>
       <div class="menuGroup">
+        <label id="holdOption" title="Applies to both floating panels">Hold to drag<input type="checkbox" id="holdToDrag"></label>
         <label>Size<input type="range" id="panelSize" aria-label="Panel size"><output></output></label>
         <button id="resetPanel" data-icon="reset" title="Return this panel to its original size and position">Reset this panel</button>
       </div>
@@ -1166,6 +1168,13 @@ function syncFace(){
 }
 
 const menu=$('#panelMenu'),sizeSlider=$('#panelSize'),bars={},splitters={},rects={};
+const holdSwitch=$('#holdToDrag');
+// A saved preference applies to both floating panels. Otherwise touch
+// waits for a hold, while mouse, trackpad and pen can move immediately.
+function needsHold(pointerType){
+  if(typeof layout.holdToDrag==='boolean')return layout.holdToDrag;
+  return pointerType?pointerType==='touch':!!window.matchMedia?.('(pointer: coarse)').matches;
+}
 let menuId=null,gesture=null,raf=0,draggedTab=null;
 const bothOpen=()=>ids.every(id=>layout.open[id]);
 const grouped=()=>layout.joined&&bothOpen();
@@ -1231,9 +1240,10 @@ function arrange(){
     p.classList.toggle('active',layout.active===id);
     p.classList.toggle('collapsed',f.collapsed);
     bar.classList.toggle('grouped',joined);
-    bar.title=f.side==='float'?'Press and hold to move':'Use Panel options to float or move this panel';
+    const moveHint=needsHold()?'Press and hold to move':'Drag to move';
+    bar.title=f.side==='float'?moveHint:'Use Panel options to float or move this panel';
     for(const tab of bar.querySelectorAll('.tab')){
-      tab.title=tab.textContent+(f.side==='float'?' · Press and hold to move both panels':'');
+      tab.title=tab.textContent+(f.side==='float'?' · '+moveHint+' both panels':'');
     }
     if(bar.dataset.side!==side){
       bar.querySelector('.options').innerHTML=icon(side);
@@ -1320,7 +1330,7 @@ function updateSizeSlider(id){
     updateRange(sizeSlider,Math.round(layout.split[side]));
   }
 }
-function showMenu(id){
+function showMenu(id,pointerType){
   const already=menuId===id;hideMenu();
   if(already)return;
   menuId=id;
@@ -1332,6 +1342,8 @@ function showMenu(id){
     b.hidden=vertical(b.dataset.side)&&area.clientWidth<454;
   }
   $('#groupMode').hidden=!bothOpen();
+  $('#holdOption').hidden=raw!=='float';
+  holdSwitch.checked=needsHold(pointerType);
   const join=$('#join');
   join.innerHTML=icon(layout.joined?'float':'group')+(layout.joined?'Separate panels':'Group as tabs');
   $('#resetPanel').lastChild.textContent=grouped()?'Reset panel group':'Reset this panel';
@@ -1351,6 +1363,10 @@ for(const side of positions){
   b.innerHTML=icon(side)+label+icon('check','check');$('#positions').append(b);
 }
 $('#join').onclick=toggleGroup;
+holdSwitch.onchange=()=>{
+  layout.holdToDrag=holdSwitch.checked;
+  arrange();saveLayout();
+};
 $('#resetPanel').onclick=()=>{
   const f=stateFor(menuId);
   if(f.side!=='float')layout.split[f.side]=50;
@@ -1416,7 +1432,7 @@ function applyGesture(){
     panel[id].style.transform='translate3d('+x+'px,'+y+'px,0)';
   }
 }
-const holdMs=320,holdSlop=6;
+const holdMs=320,tabSlop=4;
 function begin(e,id,dir,side){
   if(gesture||e.button!==0||e.isPrimary===false)return;
   const tab=e.target.closest('.tab');
@@ -1425,42 +1441,51 @@ function begin(e,id,dir,side){
   if(!side&&stateFor(id).side!=='float')return;
   if(!tab)e.preventDefault();
   const target=tab||e.currentTarget,move=!side&&!dir;
+  const waitForHold=move&&needsHold(e.pointerType);
   target.setPointerCapture(e.pointerId);
   const bounds=side?dockLimits(side):limits(id);
-  const g=gesture={id,dir,side,bounds,start:rects[id],x:e.clientX,y:e.clientY,dx:0,dy:0,ready:!move};
+  const g=gesture={id,dir,side,bounds,start:rects[id],x:e.clientX,y:e.clientY,dx:0,dy:0,ready:!waitForHold};
   if(side)g.size=clamp(bounds.dim*layout.split[side]/100,bounds.min,bounds.max);
   else{
     layout.active=id;panel[id].classList.add('active');
     panel[other(id)].classList.remove('active');
   }
-  if(move){
-    // Wait for a stationary press. Never collect displacement during the hold.
+  if(waitForHold){
+    // Track finger drift while waiting so the panel never jumps when the
+    // hold finishes. Moving a few pixels cannot invalidate the gesture.
     g.timer=setTimeout(()=>{
-      if(gesture!==g||g.cancelled)return;
-      g.ready=true;draggedTab=tab;
+      if(gesture!==g)return;
+      g.ready=true;
       panel[id].classList.add('moving');
     },holdMs);
   }
   function track(ev){
     if(!g.ready){
-      if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>holdSlop){
-        clearTimeout(g.timer);g.cancelled=true;draggedTab=tab;
-      }
+      if(tab&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>tabSlop)draggedTab=tab;
       g.x=ev.clientX;g.y=ev.clientY;
       return;
     }
-    g.dx=ev.clientX-g.x;g.dy=ev.clientY-g.y;
-    if(!raf)raf=requestAnimationFrame(applyGesture);
+    const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
+    if(move&&!g.moved){
+      // A tab is also a button. Keep small click movements as clicks.
+      if(tab?Math.hypot(dx,dy)<=tabSlop:!dx&&!dy)return;
+      g.moved=true;draggedTab=tab;
+      panel[id].classList.add('moving');
+    }
+    g.dx=dx;g.dy=dy;
+    // Translation writes just one transform. Batch only the more expensive
+    // resize operations that also affect the canvas.
+    if(move)applyGesture();
+    else if(!raf)raf=requestAnimationFrame(applyGesture);
   }
   function finish(ev){
     if(gesture!==g)return;
     if(ev&&ev.pointerId!==e.pointerId)return;
     if(ev?.type==='lostpointercapture'&&ev.target!==target)return;
     clearTimeout(g.timer);
-    if(ev?.type==='pointerup'&&!g.ready)track(ev);
-    if(ev?.type==='pointerup'&&!move)track(ev);
+    if(ev?.type==='pointerup')track(ev);
     cancelAnimationFrame(raf);raf=0;
-    if(g.ready)applyGesture();
+    if(!move)applyGesture();
     gesture=null;
     target.onpointermove=target.onpointerup=target.onpointercancel=target.onlostpointercapture=null;
     if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId);
@@ -1502,7 +1527,7 @@ for(const id of ids){
     pressed(tab,key===id);tabs.append(tab);
   }
   bar.append(tabs);
-  const options=button('Panel options',()=>showMenu(id));
+  const options=button('Panel options',e=>showMenu(id,e.pointerType));
   options.className='options';options.setAttribute('aria-expanded','false');options.setAttribute('aria-controls','panelMenu');
   const collapse=button('Minimize',()=>{
     const f=stateFor(id);f.collapsed=!f.collapsed;updatePanels();
