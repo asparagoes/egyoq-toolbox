@@ -1,7 +1,7 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Box Study</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Box Studio</title>
 <script defer src="../../assets/js/page-guard.js"></script>
-<meta name="description" content="Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.">
-<meta name="tool:description" content="Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.">
+<meta name="description" content="Practice drawing a 3D box with 121 reference poses, infinite perspective grids and adjustable guides.">
+<meta name="tool:description" content="Practice drawing a 3D box with 121 reference poses, infinite perspective grids and adjustable guides.">
 <meta name="tool:tags" content="art,drawing,reference,3d,perspective,box">
 <meta name="tool:emoji" content="📦">
 <style>
@@ -69,9 +69,17 @@ output{width:38px;font-variant-numeric:tabular-nums;text-align:right}
 #gridTypes svg{width:15px;height:15px}
 #gridTypes button[aria-pressed=true] svg{color:var(--ink)}
 #planeControls{margin-top:5px}
-#planeControls label{padding-left:20px;min-height:36px;font-size:13px}
-#planeControls select{margin-left:auto;width:135px}
-#gridHint{display:block;margin:0 0 5px 20px;color:var(--muted);font-size:12px;line-height:1.4}
+#planeControls label{min-height:36px;font-size:13px}
+#planeControls>label{padding-left:4px}
+#planeControls>label select{margin-left:auto;width:121px}
+#gridPlanes{padding:2px 0 6px;border-bottom:1px solid #eeece5;margin:0 0 5px}
+.gridPlane{display:grid;grid-template-columns:minmax(54px,1fr) minmax(84px,45%) auto;align-items:center;gap:12px}
+.gridPlane label{gap:7px;padding-left:2px;font-weight:bold}
+.gridPlane svg{width:20px;height:20px;stroke-width:1.4;color:var(--plane)}
+.gridPlane select{width:100%;padding-block:5px}
+.gridPlane:not(.on) label,.gridPlane:not(.on) select{color:var(--muted)}
+.gridPlane:not(.on) svg{color:#9f9b90}
+#gridHint{display:block;margin:0 0 5px 4px;color:var(--muted);font-size:12px;line-height:1.4}
 footer,#hint{position:absolute;pointer-events:none;gap:9px;color:#68665d;font-size:14px}
 footer{bottom:22px;justify-content:center;width:100%}
 footer svg{width:22px;height:22px}
@@ -120,6 +128,18 @@ footer svg{width:22px;height:22px}
 #faceBody .switcher button{padding:7px}
 .tools{gap:5px;flex-wrap:wrap;margin:10px 0}
 .tools span{font-size:13px;margin-right:auto;color:var(--muted)}
+#visibilityTools{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px}
+#visibilityTools #count{white-space:nowrap;font-variant-numeric:tabular-nums}
+#visibilityPair{display:flex;gap:3px;grid-column:3}
+#visibilityPair button{width:32px;height:31px;padding:0;color:#514e48}
+#visibilityPair button svg{width:19px;height:19px}
+#visibilityPair button:enabled:hover{color:var(--ink);background:var(--wash)}
+#visibilityTools #preset{width:120px;font-size:12px;height:31px}
+@container (max-width:322px) or ((min-width:470px) and (max-height:415px)){
+  #visibilityTools{grid-template-columns:1fr auto}
+  #visibilityPair{grid-column:2;grid-row:1}
+  #visibilityTools #preset{grid-column:1/-1;grid-row:2;width:100%}
+}
 #faceBody .tools button,.lineToggle{font-size:12px}
 .tools.bottom{padding-top:9px;border-top:1px solid #ebe9e3;justify-content:space-between;margin:3px 0}
 #net{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px auto 14px;max-width:288px;width:min(100%,max(204px,48cqh))}
@@ -322,7 +342,7 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 
 </style>
 <body>
-<header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
+<header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Studio</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
 <main>
   <div id="workspace">
     <article>
@@ -360,15 +380,18 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
         <nav class="switcher" aria-label="Edit box" id="faceTabs">
           <button>Faces</button><button>Edges</button><button>Guides</button>
         </nav>
-        <div class="tools">
+        <div class="tools" id="visibilityTools">
           <span id="count"></span>
           <select aria-label="Edge preset" id="preset" hidden>
-            <option value="custom" disabled>Custom</option>
+            <option id="customEdges" value="custom" disabled>Custom</option>
             <option value="all">All edges</option><option value="visible">Visible edges</option>
             <option value="hidden">Hidden edges</option><option value="X">X edges</option>
             <option value="Y">Y edges</option><option value="Z">Z edges</option><option value="none">No edges</option>
           </select>
-          <button id="showAll">Show all</button><button id="hideAll">Hide all</button>
+          <div id="visibilityPair" role="group" aria-label="Visibility">
+            <button id="showAll" data-icon="eyeOpen" aria-label="Show all faces" title="Show all faces"></button>
+            <button id="hideAll" data-icon="eyeClosed" aria-label="Hide all faces" title="Hide all faces"></button>
+          </div>
         </div>
         <div id="net"></div>
         <svg id="edgeMap" viewBox="0 0 240 188" role="group" aria-label="Toggle individual edges" hidden></svg>
@@ -476,19 +499,13 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
           <button data-icon="perspective" title="Extend a box face into a drawing grid">Perspective</button>
         </div>
         <div id="planeControls" hidden>
-          <label>Plane
-            <select id="gridPlane" aria-label="Grid plane">
-              <option value="2">Bottom · XZ</option><option value="3">Top · XZ</option>
-              <option value="5">Front · XY</option><option value="4">Back · XY</option>
-              <option value="0">Left · YZ</option><option value="1">Right · YZ</option>
-            </select>
-          </label>
+          <div id="gridPlanes" role="group" aria-label="Perspective grid planes"></div>
           <label>Divisions
             <select id="gridDivisions" aria-label="Grid divisions per edge">
               <option value="2">2 per edge</option><option value="4">4 per edge</option><option value="8">8 per edge</option>
             </select>
           </label>
-          <label title="Show the horizon of this plane and any vanishing points inside the view">Vanishing line<input type="checkbox" id="gridHorizon"></label>
+          <label title="Show each plane’s horizon and its visible vanishing points">Vanishing lines<input type="checkbox" id="gridHorizon"></label>
           <small id="gridHint" hidden></small>
         </div>
       </div>
@@ -509,6 +526,8 @@ const button = (title,action) => {
 };
 const pressed = (b,value) => b.setAttribute('aria-pressed',String(!!value));
 const icons = {
+  eyeOpen:'M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12ZM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0Z',
+  eyeClosed:'M2 8.5Q6 14 12 14T22 8.5M5.8 12 3.6 15M9.7 13.8 9 17.6M14.3 13.8 15 17.6M18.2 12 20.4 15',
   perspective:'M3 3 21 7v10L3 21ZM3 12h18M10 5v14M16 6v12',
   straight:'M3 4h18v16H3ZM8 4v16M16 4v16M3 12h18',
   fish:'M4 5Q12 1 20 5Q24 12 20 19Q12 23 4 19Q0 12 4 5ZM9 4Q6 12 9 20M15 4Q18 12 15 20M3 12h18',
@@ -547,13 +566,16 @@ const faceEdges=faces.map(f=>edges.flatMap(([a,b],i)=>f.includes(a)&&f.includes(
 const settingsKey='box-study.settings.v1', layoutKey='box-study.panels.v2';
 const bits=(n,value=true)=>Array(n).fill(value);
 const frontOnly=()=>names.map((_,i)=>i===5);
+// Each grid is indexed by its perpendicular axis (X, Y or Z).
+const planeOrder=[1,0,2],planeNames=['YZ','XZ','XY'];
+const planeColors=['#bc5341','#287b5e','#376bb0'];
 const lensDefaults=()=>({distance:50,fish:false,curve:100,measure:false,measureAxis:2});
 let distanceDemo=null;
 const defaults=()=>({
   ...lensDefaults(),
   revision:2,preview:false,previewAxes:false,v:[2,2,2,-32,21,0],zoom:100,solid:false,guideStyle:'cross',
   scope:'front',master:true,linkGuides:true,selected:frontOnly(),
-  perspectiveGrid:false,gridPlane:2,gridDivisions:4,gridHorizon:true,
+  perspectiveGrid:false,gridPlanes:[false,true,false],gridFaces:[0,2,4],gridDivisions:4,gridHorizon:true,
   on:[false,false,true,true,false],opacity:[100,100,100,100,55],alpha:85,
   faceOn:bits(6),edgeOn:bits(12),guideOn:names.map(()=>[true,true]),faceAlpha:bits(6,100),
   edgePreset:'all'
@@ -574,7 +596,17 @@ if(old && valid(old.v,6) && old.v.every(Number.isFinite)){
   if([0,1,2].includes(old.measureAxis))s.measureAxis=old.measureAxis;
   s.fish=old.fish===true;s.measure=old.measure===true;
   s.perspectiveGrid=old.perspectiveGrid===true;
-  if(Number.isInteger(old.gridPlane)&&faces[old.gridPlane])s.gridPlane=old.gridPlane;
+  if(valid(old.gridPlanes,3)&&old.gridPlanes.every(v=>typeof v==='boolean')){
+    s.gridPlanes=old.gridPlanes.slice();
+    if(valid(old.gridFaces,3))old.gridFaces.forEach((f,i)=>{
+      if(f===2*i||f===2*i+1)s.gridFaces[i]=f;
+    });
+  }else if(Number.isInteger(old.gridPlane)&&faces[old.gridPlane]){
+    // Older versions saved one face. Keep that plane and its anchor.
+    const axis=old.gridPlane>>1;
+    s.gridPlanes=planeNames.map((_,i)=>i===axis);
+    s.gridFaces[axis]=old.gridPlane;
+  }
   if([2,4,8].includes(old.gridDivisions))s.gridDivisions=old.gridDivisions;
   s.gridHorizon=old.gridHorizon!==false;
   s.zoom=clamp(+old.zoom||100,20,500);
@@ -585,7 +617,7 @@ if(old && valid(old.v,6) && old.v.every(Number.isFinite)){
   }
   if(valid(old.guideOn,6)&&old.guideOn.every(g=>valid(g,2)))s.guideOn=old.guideOn;
   if(['all','visible','hidden','X','Y','Z','none','custom'].includes(old.edgePreset))s.edgePreset=old.edgePreset;
-  if(s.edgePreset==='all'&&s.edgeOn.includes(false))s.edgePreset='custom';
+  if(old.edgePreset==null&&s.edgeOn.includes(false))s.edgePreset='custom';
   s.master=old.master!==false;
   s.linkGuides=old.linkGuides!==false;
   if(old.revision===2){
@@ -670,6 +702,13 @@ function distanceFactor(n){
   // position remains outside the bounding sphere at every orientation.
   return 4.7*Math.pow(4.7/1.2,(n-50)/50);
 }
+// All points of the box fit inside a ray slope of 1.51, even at Close.
+// Continue the lens along its tangent past 2 so the drawing grid can go
+// beyond the fisheye circle without changing the box or its guides.
+const bendLimit=Math.atan(2);
+function lensRadius(t,bend){
+  return (1-bend)*t+bend*(t<=2?Math.atan(t):bendLimit+(t-2)/5);
+}
 function project(v,W,H,zoom,travel=distanceDemo??s.distance){
   const half=v.slice(0,3).map(x=>x/2),[w,h,l]=half;
   const [a,b,g]=v.slice(3).map(x=>x*Math.PI/180),{sin:S,cos:C}=Math;
@@ -693,7 +732,7 @@ function project(v,W,H,zoom,travel=distanceDemo??s.distance){
     let f=k*D/depth;
     if(bend){
       const t=Math.hypot(x,y)/depth;
-      if(t>1e-10)f*=1-bend+bend*Math.atan(t)/t;
+      if(t>1e-10)f*=lensRadius(t,bend)/t;
     }
     return [x*f,-y*f];
   }
@@ -710,7 +749,7 @@ function project(v,W,H,zoom,travel=distanceDemo??s.distance){
       const t=a/(a+b);
       const mid=[u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t,u[2]+(v[2]-u[2])*t],q=p(mid);
       // Blending the two lenses can introduce inflections on long spans.
-      const wide=bend<1&&(u[0]*v[0]+u[1]*v[1]+(D-u[2])*(D-v[2]))<.94*a*b;
+      const wide=(u[0]*v[0]+u[1]*v[1]+(D-u[2])*(D-v[2]))<.94*a*b;
       if(depth<12&&(wide||segmentDistance(lo,hi,q[0],q[1])>.16)){
         visit(u,mid,lo,q,depth+1);visit(mid,v,q,hi,depth+1);
       }else out.push(hi);
@@ -774,95 +813,115 @@ function fitEdges(corners){
   const scale=Math.min(210/(r-l||1),158/(b-t||1));
   return corners.map(([x,y])=>[120+(x-(l+r)/2)*scale,94+(y-(t+b)/2)*scale]);
 }
-// Project an infinite ruled plane, using the same camera and object rotation
-// as the box. Clip each ruling to the viewer's side of the vanishing line
-// before applying the lens. This prevents lines reappearing behind the eye.
+// Bound the *current window* on the flat picture plane before lens distortion.
+// The radial magnification decreases monotonically, so the extrema of each
+// coordinate are at a corner or the nearest point to an axis on that edge.
+function gridWindow(m,W,H,panX,panY){
+  const {k,bend,D}=m;
+  const left=(-W/2-panX-4)/k,right=(W/2-panX+4)/k;
+  const bottom=(-H/2+panY-4)/k,top=(H/2+panY+4)/k;
+  if(!bend)return [left,right,bottom,top];
+  function stretch(x,y){
+    const r=Math.hypot(x,y)/D;
+    if(r<1e-9)return 1;
+    const limit=lensRadius(2,bend);
+    if(r>=limit)return (2+(r-limit)/(1-.8*bend))/r;
+    let lo=0,hi=2;
+    for(let i=0;i<28;i++){
+      const t=(lo+hi)/2;
+      if(lensRadius(t,bend)<r)lo=t;else hi=t;
+    }
+    return (lo+hi)/(2*r);
+  }
+  const X=Math.max(-left,right),Y=Math.max(-bottom,top);
+  const x=clamp(0,left,right),y=clamp(0,bottom,top);
+  return [left*stretch(left,left<0?Y:y),right*stretch(right,right>0?Y:y),
+    bottom*stretch(bottom<0?X:x,bottom),top*stretch(top>0?X:x,top)];
+}
+// A ruling and the eye define a plane. Clip its line on the flat picture
+// plane against the window and the visible side of the horizon, then curve it.
 function planeGrid(m,W,H,face,divisions,panX,panY){
   const {rot,D,half,k,bend,trace}=m;
   const grid={bands:Array.from({length:12},()=>[]),horizon:[],points:[]};
   if(!k||!W||!H)return grid;
-  const normal=face>>1,offset=half[normal]*(face%2?1:-1);
-  const axes=[0,1,2].map(i=>rot([0,1,2].map(j=>i===j?1:0)));
-  const N=axes[normal],side=offset-D*N[2];
-  // A circle enclosing the visible viewport, expressed on the z=0 plane.
-  // Invert the radial lens map only once, even while the box is rotating.
-  const view=(Math.hypot(W/2+Math.abs(panX),H/2+Math.abs(panY))+5)/k;
-  let radius=view;
-  if(bend){
-    let lo=0,hi=64*D;
-    for(let n=0;n<18;n++){
-      const r=(lo+hi)/2;
-      if((1-bend)*r+bend*D*Math.atan(r/D)<view)lo=r;
-      else hi=r;
-    }
-    radius=hi;
-  }
-  // The plane through the eye and a ruling has normal (a,b,c).
-  // Its image on the flat picture plane satisfies a*x + b*y = c*D.
+  const floor=face===null,normal=floor?1:face>>1;
+  const offset=floor?Math.min(...m.pts.map(q=>q[1])):half[normal]*(face%2?1:-1);
+  const unit=[[1,0,0],[0,1,0],[0,0,1]],axes=floor?unit:unit.map(rot);
+  const N=axes[normal],side=offset-D*N[2],sign=Math.sign(side);
+  const [left,right,bottom,top]=gridWindow(m,W,H,panX,panY);
+  const horizon=(x,y)=>N[0]*x+N[1]*y-N[2]*D;
   function clip(a,b,c,limit){
     const len=Math.hypot(a,b);
-    if(len<1e-10)return null;
-    const center=c*D/len;
-    if(Math.abs(center)>=radius)return null;
-    const nx=a/len,ny=b/len,x=nx*center,y=ny*center;
-    let hi=Math.sqrt(Math.max(0,radius*radius-center*center)),lo=-hi;
-    if(limit){
-      const sign=Math.sign(side);
-      const p=sign*(N[0]*x+N[1]*y-N[2]*D);
-      const slope=sign*(N[1]*nx-N[0]*ny);
-      if(Math.abs(slope)<1e-10){if(p<=0)return null}
-      else if(slope>0)lo=Math.max(lo,-p/slope);
-      else hi=Math.min(hi,-p/slope);
-      if(hi-lo<1e-8)return null;
+    if(len<1e-11)return null;
+    const nx=a/len,ny=b/len,x=nx*c*D/len,y=ny*c*D/len;
+    let lo=-Infinity,hi=Infinity;
+    function trim(value,slope){
+      if(Math.abs(slope)<1e-12)return value>=0;
+      if(slope>0)lo=Math.max(lo,-value/slope);
+      else hi=Math.min(hi,-value/slope);
+      return lo<=hi;
     }
+    if(!trim(x-left,-ny)||!trim(right-x,ny)||!trim(y-bottom,nx)||!trim(top-y,-nx))return null;
+    if(limit&&!trim(sign*horizon(x,y),sign*(N[1]*nx-N[0]*ny)))return null;
+    if(hi-lo<1e-9)return null;
     return trace([x-ny*lo,y+nx*lo,0],[x-ny*hi,y+nx*hi,0]);
   }
-  if(s.gridHorizon)grid.horizon=clip(...N,false)||[];
+  if(!floor&&s.gridHorizon)grid.horizon=clip(...N,false)||[];
   if(Math.abs(side)<1e-7*D)return grid;
-  const origin=N.map((v,j)=>v*offset-(j===2?D:0));
-  const axesOnPlane=[(normal+1)%3,(normal+2)%3];
-  for(const i of axesOnPlane){
-    const j=axesOnPlane.find(n=>n!==i),u=axes[i],v=axes[j];
-    if(s.gridHorizon&&Math.abs(u[2])>1e-8){
+  for(const i of [(normal+1)%3,(normal+2)%3]){
+    const j=3-normal-i,u=axes[i],v=axes[j];
+    if(!floor&&s.gridHorizon&&Math.abs(u[2])>1e-8){
       const x=-D*u[0]/u[2],y=-D*u[1]/u[2];
-      if(Math.hypot(x,y)<radius)grid.points.push(m.p([x,y,0]));
+      if(x>=left&&x<=right&&y>=bottom&&y<=top)grid.points.push(m.p([x,y,0]));
     }
-    const step=2*half[j]/divisions;
-    // Fade distant rulings progressively. The two sides of the original
-    // face lie at +/- divisions/2 and always retain full weight.
-    const spread=Math.max(6,Math.sqrt(divisions*H/19));
-    const count=Math.min(112,Math.ceil(spread*4));
-    for(let n=-count;n<=count;n++){
-      const major=(n+divisions/2)%divisions===0;
-      const fade=1/(1+(Math.max(0,Math.abs(n)-divisions)/spread)**2.8);
-      const weight=Math.round((major?12:6)*fade);
-      if(!weight)continue;
-      const t=n*step;
-      const x=origin[0]+v[0]*t,y=origin[1]+v[1]*t,z=origin[2]+v[2]*t;
-      const path=clip(y*u[2]-z*u[1],z*u[0]-x*u[2],x*u[1]-y*u[0],true);
-      if(path)grid.bands[weight-1].push(path);
+    const step=floor?m.radius/4:2*half[j]/divisions;
+    const edge=floor?0:divisions/2,origin=D*v[2];
+    const indices=new Map([[-edge,1],[0,1],[edge,1]]);
+    // Every visible ruling reaches the boundary of this window. Intersect
+    // boundary rays with the plane to find their lattice coordinates, even
+    // when panning thousands of cells away. Skip subpixel intervals by
+    // powers of two near the horizon, keeping the same grid registration.
+    function scan(x,y,dx,dy){
+      const samples=Math.ceil(Math.hypot(dx,dy)*k/3);
+      const hx=horizon(x,y),hd=N[0]*dx+N[1]*dy;
+      const vx=v[0]*x+v[1]*y-v[2]*D,vd=v[0]*dx+v[1]*dy;
+      for(let b=0;b<=samples;b++){
+        const t=b/samples,h=hx+t*hd;
+        if(sign*h<1e-9)continue;
+        const dist=side*(vx+t*vd)/h;
+        const n=(origin+dist)/step;
+        const sx=side*v[0]-dist*N[0],sy=side*v[1]-dist*N[1];
+        let pixels=k*step*Math.abs(h)/Math.sqrt(sx*sx+sy*sy);
+        if(bend){
+          const xx=x+dx*t,yy=y+dy*t,r=Math.sqrt(xx*xx+yy*yy)/D;
+          if(r>1e-8)pixels*=lensRadius(r,bend)/r;
+        }
+        const stride=pixels>=4?1:2**Math.ceil(Math.log2(4/pixels));
+        const index=edge+stride*Math.round((n-edge)/stride);
+        // Lighten tightly packed lines without introducing a distance cutoff.
+        const strength=clamp(Math.sqrt(pixels/13),.24,1);
+        if(Number.isSafeInteger(index)&&strength>(indices.get(index)||0))indices.set(index,strength);
+      }
+    }
+    scan(left,bottom,right-left,0);scan(left,top,right-left,0);
+    scan(left,bottom,0,top-bottom);scan(right,bottom,0,top-bottom);
+    for(const [n,strength] of indices){
+      const d=origin-step*n;
+      const path=clip(side*v[0]+d*N[0],side*v[1]+d*N[1],side*v[2]+d*N[2],true);
+      const band=Math.round(5*strength)+((n-edge)%divisions===0?6:0);
+      if(path)grid.bands[band].push(path);
     }
   }
   return grid;
 }
-function paintPlaneGrid(c,m,W,H){
-  const opacity=s.opacity[0]/100;
+function paintPlaneGrid(c,m,W,H,floor=false){
+  const opacity=s.opacity[floor?4:0]/100;
   if(!opacity)return;
-  const grid=planeGrid(m,W,H,s.gridPlane,s.gridDivisions,...pan);
-  if(s.gridHorizon){
-    // A tilted plane can have a horizon well beyond the drawing area.
-    const inView=grid.horizon.some(([x,y],i,path)=>{
-      if(!i)return false;
-      const [u,v]=path[i-1],dx=x-u,dy=y-v;
-      const cx=(u+x)/2+pan[0],cy=(v+y)/2+pan[1];
-      return Math.abs(cx)*2<=W+Math.abs(dx)&&Math.abs(cy)*2<=H+Math.abs(dy)&&
-        2*Math.abs(dy*cx-dx*cy)<=Math.abs(dy)*W+Math.abs(dx)*H;
-    });
-    if(!inView)m.gridHint='Vanishing line out of view. Rotate the box or zoom out.';
-    else if(!grid.bands.some(paths=>paths.length))m.gridHint='This plane is edge-on. Rotate the box to see the grid.';
-  }
+  const active=floor?[1]:planeOrder.filter(i=>s.gridPlanes[i]);
+  if(!active.length){m.gridHint='Choose a grid plane to begin.';return}
+  const marks=[],multi=active.length>1;
+  let inView=false,edgeOn=false;
   c.save();
-  // Stroke a family in one pass so overlaps don't build up dark areas.
   function lines(paths,color,alpha,width){
     c.beginPath();c.strokeStyle=color;c.globalAlpha=opacity*alpha;c.lineWidth=width;
     for(const path of paths){
@@ -871,15 +930,41 @@ function paintPlaneGrid(c,m,W,H){
     }
     c.stroke();
   }
-  grid.bands.forEach((paths,i)=>{
-    if(paths.length)lines(paths,'#a59d8e',.04*(i+1),i>6?1.15:1);
-  });
-  if(grid.horizon.length){
-    c.setLineDash([5,6]);lines([grid.horizon],'#bd572f',.76,1.3);c.setLineDash([]);
-    c.globalAlpha=opacity;c.fillStyle='#fffefa';c.lineWidth=1.6;
+  for(const i of active){
+    const grid=planeGrid(m,W,H,floor?null:s.gridFaces[i],floor?4:s.gridDivisions,...pan);
+    const color=multi?planeColors[i]:floor?'#898375':'#a59d8e';
+    const alpha=multi?.37/Math.sqrt(active.length):floor?.72:.45;
+    grid.bands.forEach((paths,band)=>{
+      if(!paths.length)return;
+      const major=band>=6;
+      lines(paths,color,alpha*(major?1:.54)*(band%6)/5,major?1.12:1);
+    });
+    if(!grid.horizon.length)continue;
+    const visible=grid.horizon.some(([x,y],k,path)=>{
+      if(!k)return false;
+      const [u,v]=path[k-1],dx=x-u,dy=y-v;
+      const cx=(u+x)/2+pan[0],cy=(v+y)/2+pan[1];
+      return Math.abs(cx)*2<=W+Math.abs(dx)&&Math.abs(cy)*2<=H+Math.abs(dy)&&
+        2*Math.abs(dy*cx-dx*cy)<=Math.abs(dy)*W+Math.abs(dx)*H;
+    });
+    inView||=visible;
+    edgeOn||=!grid.bands.some(paths=>paths.length);
+    marks.push({grid,color:multi?planeColors[i]:'#bd572f'});
+  }
+  c.setLineDash([5,6]);
+  for(const {grid,color} of marks)lines([grid.horizon],color,.74,1.3);
+  c.setLineDash([]);
+  const seen=[];
+  for(const {grid,color} of marks){
+    c.globalAlpha=opacity;c.fillStyle='#fffefa';c.strokeStyle=color;c.lineWidth=1.6;
     for(const [x,y] of grid.points){
-      c.beginPath();c.arc(x,y,3.6,0,2*Math.PI);c.fill();c.stroke();
+      if(seen.some(([u,v])=>Math.hypot(x-u,y-v)<1))continue;
+      seen.push([x,y]);c.beginPath();c.arc(x,y,3.6,0,2*Math.PI);c.fill();c.stroke();
     }
+  }
+  if(!floor&&s.gridHorizon){
+    if(!inView)m.gridHint='Vanishing lines out of view. Rotate the box or zoom out.';
+    else if(edgeOn)m.gridHint='A plane is edge-on. Rotate the box to see its grid.';
   }
   c.restore();
 }
@@ -900,16 +985,7 @@ function paint(c,m,W,H,mini=false){
     for(let x=Math.ceil(l/36)*36;x<=l+W;x+=36)line([[x,t],[x,t+H]],'#e6e4dc',1,s.opacity[0]/100);
     for(let y=Math.ceil(t/36)*36;y<=t+H;y+=36)line([[l,y],[l+W,y]],'#e6e4dc',1,s.opacity[0]/100);
   }
-  if(!mini&&s.on[4]){
-    // Clip the floor in front of the eye to avoid rays behind the viewer.
-    const y=Math.min(...pts.map(q=>q[1])),far=-3*radius,near=Math.min(3*radius,m.D*.98);
-    const tile=(a,b)=>line(m.trace(a,b),'#898375',1,s.opacity[4]/100);
-    for(let i=-12;i<=12;i++){
-      const q=i*radius/4;
-      tile([q,y,far],[q,y,near]);
-      if(q<=near)tile([far,y,q],[-far,y,q]);
-    }
-  }
+  if(!mini&&s.on[4])paintPlaneGrid(c,m,W,H,true);
   function guides(near){
     lines.forEach((pair,i)=>{
       if(front[i]!==near)return;
@@ -1059,7 +1135,23 @@ guideRow('#extras',0,'Grid');guideRow('#extras',1,'Axes');guideRow('#extras',4,'
 const gridTypes=$$('#gridTypes button');
 function revealGrid(){guideRows[0].row.scrollIntoView({block:'nearest'})}
 gridTypes.forEach((b,i)=>b.onclick=()=>{s.perspectiveGrid=!!i;draw();revealGrid()});
-$('#gridPlane').onchange=e=>{s.gridPlane=+e.target.value;draw()};
+const planeRows=[];
+for(const i of planeOrder){
+  const name=planeNames[i],row=document.createElement('div');
+  row.className='gridPlane';row.style.setProperty('--plane',planeColors[i]);
+  const plane=['M3 6.5 12 11v11L3 17.5Z','M3 17.5 12 13l9 4.5L12 22Z','M12 11l9-4.5v11L12 22Z'][i];
+  row.innerHTML='<label for="plane'+name+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+
+    '<path d="M12 2 21 6.5v11L12 22 3 17.5v-11ZM3 6.5 12 11l9-4.5M12 11v11" stroke-opacity=".55"/>'+
+    '<path d="'+plane+'" fill="currentColor" fill-opacity=".34"/></svg>'+name+'</label>'+
+    '<select aria-label="'+name+' anchor face"></select>'+
+    '<input type="checkbox" id="plane'+name+'" aria-label="'+name+' grid">';
+  const select=row.querySelector('select'),toggle=row.querySelector('input');
+  for(const f of [i*2,i*2+1])select.add(new Option(names[f],f));
+  select.onchange=()=>{s.gridFaces[i]=+select.value;s.gridPlanes[i]=true;draw()};
+  toggle.onchange=()=>{s.gridPlanes[i]=toggle.checked;draw()};
+  planeRows[i]={row,select,toggle};
+  $('#gridPlanes').append(row);
+}
 $('#gridDivisions').onchange=e=>{s.gridDivisions=+e.target.value;draw()};
 $('#gridHorizon').onchange=e=>{s.gridHorizon=e.target.checked;draw()};
 $('#master').onchange=e=>{s.master=e.target.checked;draw()};
@@ -1092,7 +1184,10 @@ function syncControls(){
   $('#gridControls').hidden=!s.on[0];
   $('#planeControls').hidden=!s.perspectiveGrid;
   gridTypes.forEach((b,i)=>pressed(b,!!i===s.perspectiveGrid));
-  $('#gridPlane').value=s.gridPlane;
+  planeRows.forEach(({row,select,toggle},i)=>{
+    select.value=s.gridFaces[i];toggle.checked=s.gridPlanes[i];
+    row.classList.toggle('on',s.gridPlanes[i]);
+  });
   $('#gridDivisions').value=s.gridDivisions;
   $('#gridHorizon').checked=s.gridHorizon;
   $('#master').checked=enabled&&s.master;
@@ -1202,6 +1297,8 @@ for(const el of [$('#showAll'),$('#hideAll')]){
   el.onclick=()=>change(()=>{
     const show=el.id==='showAll';
     if(layout.tab===0)s.faceOn.fill(show);
+    // Preserve the custom edge mask so the dropdown can restore it.
+    if(layout.tab===1)s.edgePreset=show?'all':'none';
     if(layout.tab===2){
       s.scope='selected';s.selected.fill(show);
       if(show){s.master=true;s.guideOn.forEach(g=>g.fill(true));s.on[2]=s.on[3]=true}
@@ -1300,19 +1397,24 @@ function syncFace(){
   $('#undo').disabled=!undo.length;
   if(panel.face.hidden||panel.face.classList.contains('collapsed'))return;
   faceTabs.forEach((b,i)=>pressed(b,i===tab));
-  net.hidden=$('#faceInfo').hidden=$('#showAll').hidden=$('#hideAll').hidden=tab===1;
+  net.hidden=$('#faceInfo').hidden=tab===1;
+  for(const id of ['showAll','hideAll']){
+    const b=$('#'+id),label=(id==='showAll'?'Show':'Hide')+' all '+['faces','edges','guides'][tab];
+    if(b.title!==label){b.title=label;b.setAttribute('aria-label',label)}
+    b.disabled=tab===2&&!guidesAvailable();
+  }
   $('#preset').hidden=tab!==1;
   edgeMap.toggleAttribute('hidden',tab!==1);
   $('#linkLabel').hidden=$('#faceEdges').hidden=tab!==0;
   $('#faceGuides').hidden=tab!==2;
   $('#preset').value=s.edgePreset;
   if(tab===1){
+    $('#customEdges').disabled=!s.edgeOn.some(Boolean)||s.edgeOn.every(Boolean);
     $('#count').textContent=count(edges.map((_,i)=>edgeActive(i)))+' / 12 edges';
     syncEdges();return;
   }
   const active=names.map((_,i)=>[0,1].some(j=>guideActive(i,j)));
   $('#count').textContent=count(tab===0?s.faceOn:active)+' / 6 faces';
-  $('#showAll').disabled=$('#hideAll').disabled=tab===2&&!guidesAvailable();
   netButtons.forEach((b,i)=>{
     const label=names[i]+(tab===0?' face':' guides');
     b.setAttribute('aria-label',label);b.title=label;
