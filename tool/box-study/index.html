@@ -268,6 +268,12 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 .miniDock .grip{display:none}
 .panel.miniDock .bar{cursor:default}
 
+.floating .bar .tabStrip .tab{cursor:grab;touch-action:none}
+.floating.moving .bar .tabStrip .tab{cursor:grabbing}
+.bar .grip{padding:5px 4px;margin-left:-3px}
+.floating .bar:hover .grip{color:var(--ink)}
+@container(max-width:270px){.bar .grip{padding:0;margin-left:0}}
+
 </style>
 <body>
 <header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
@@ -994,7 +1000,7 @@ function syncFace(){
 }
 
 const menu=$('#panelMenu'),sizeSlider=$('#panelSize'),bars={},splitters={},rects={};
-let menuId=null,gesture=null,raf=0;
+let menuId=null,gesture=null,raf=0,draggedTab=null;
 const bothOpen=()=>ids.every(id=>layout.open[id]);
 const grouped=()=>layout.joined&&bothOpen();
 const stateFor=id=>layout.joined?layout.group:layout[id];
@@ -1242,10 +1248,13 @@ function applyGesture(){
   }
 }
 function begin(e,id,dir,side){
-  if(gesture||e.button!==0||e.target.closest('button'))return;
+  if(gesture||e.button!==0)return;
+  const tab=e.target.closest('.tab');
+  draggedTab=null;
+  if(!tab&&e.target.closest('button'))return;
   if(!side&&stateFor(id).side!=='float')return;
-  e.preventDefault();
-  const target=e.currentTarget;
+  if(!tab)e.preventDefault();
+  const target=tab||e.currentTarget;
   target.setPointerCapture(e.pointerId);
   const bounds=side?dockLimits(side):limits(id);
   const g=gesture={id,dir,side,bounds,start:rects[id],x:e.clientX,y:e.clientY,dx:0,dy:0};
@@ -1255,22 +1264,33 @@ function begin(e,id,dir,side){
     panel[other(id)].classList.remove('active');
     if(!dir)panel[id].classList.add('moving');
   }
+  function track(ev){
+    const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
+    if(tab){
+      // An ordinary click changes tabs. A drag moves the entire floating pair.
+      if(!draggedTab&&Math.hypot(dx,dy)<4)return;
+      draggedTab=tab;
+    }
+    g.dx=dx;g.dy=dy;
+  }
   target.onpointermove=ev=>{
     if(ev.pointerId!==e.pointerId)return;
-    g.dx=ev.clientX-g.x;g.dy=ev.clientY-g.y;
+    track(ev);
     if(!raf)raf=requestAnimationFrame(applyGesture);
   };
   target.onpointerup=target.onpointercancel=target.onlostpointercapture=ev=>{
     if(ev.pointerId!==e.pointerId||gesture!==g)return;
-    if(ev.type==='pointerup'){g.dx=ev.clientX-g.x;g.dy=ev.clientY-g.y}
+    if(ev.type==='pointerup')track(ev);
     cancelAnimationFrame(raf);applyGesture();
     gesture=null;
     target.onpointermove=target.onpointerup=target.onpointercancel=target.onlostpointercapture=null;
     if(!side){
       const f=stateFor(id),r=rects[id];
       panel[id].classList.remove('moving');
-      f.x=r.x;f.y=r.y;
-      if(dir){f.w=r.w;f.h=poseOnly(id)?null:r.h}
+      if(g.dx||g.dy){
+        f.x=r.x;f.y=r.y;
+        if(dir){f.w=r.w;f.h=poseOnly(id)?null:r.h}
+      }
     }
     saveLayout();
   };
@@ -1284,7 +1304,10 @@ for(const id of ids){
   tabs.className='tabStrip';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Panels');
   for(const key of ids){
     const name=key==='pose'?'Pose grid':'Faces & Edges';
-    const tab=button(name,()=>showPanel(key));
+    const tab=button(name,ev=>{
+      if(draggedTab===tab&&ev.detail!==0){draggedTab=null;return}
+      showPanel(key);
+    });
     tab.className='tab';tab.textContent=name;tab.dataset.short=key==='pose'?'Grid':'Faces';
     pressed(tab,key===id);tabs.append(tab);
   }
