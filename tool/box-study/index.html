@@ -134,8 +134,8 @@ footer svg{width:22px;height:22px}
 #visibilityPair button{width:32px;height:31px;padding:0;color:#514e48}
 #visibilityPair button svg{width:19px;height:19px}
 #visibilityPair button:enabled:hover{color:var(--ink);background:var(--wash)}
-#visibilityTools #preset{width:120px;font-size:12px;height:31px}
-@container (max-width:322px) or ((min-width:470px) and (max-height:415px)){
+#visibilityTools #preset{width:116px;font-size:12px;height:31px}
+@container (max-width:318px) or ((min-width:470px) and (max-height:415px)){
   #visibilityTools{grid-template-columns:1fr auto}
   #visibilityPair{grid-column:2;grid-row:1}
   #visibilityTools #preset{grid-column:1/-1;grid-row:2;width:100%}
@@ -381,7 +381,7 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
           <button>Faces</button><button>Edges</button><button>Guides</button>
         </nav>
         <div class="tools" id="visibilityTools">
-          <span id="count"></span>
+          <span id="count" role="status" aria-atomic="true"></span>
           <select aria-label="Edge preset" id="preset" hidden>
             <option id="customEdges" value="custom" disabled>Custom</option>
             <option value="all">All edges</option><option value="visible">Visible edges</option>
@@ -1391,6 +1391,11 @@ function syncEdges(){
     group.classList.toggle('far',!model.visible[i]);
   });
 }
+function visibilityCount(text){
+  const el=$('#count');
+  // Announce changes from the eye buttons, not every canvas redraw.
+  if(el.textContent!==text)el.textContent=text;
+}
 function syncFace(){
   const tab=layout.tab;
   $('#linkGuides').checked=s.linkGuides;
@@ -1410,11 +1415,11 @@ function syncFace(){
   $('#preset').value=s.edgePreset;
   if(tab===1){
     $('#customEdges').disabled=!s.edgeOn.some(Boolean)||s.edgeOn.every(Boolean);
-    $('#count').textContent=count(edges.map((_,i)=>edgeActive(i)))+' / 12 edges';
+    visibilityCount(count(edges.map((_,i)=>edgeActive(i)))+' / 12 edges');
     syncEdges();return;
   }
   const active=names.map((_,i)=>[0,1].some(j=>guideActive(i,j)));
-  $('#count').textContent=count(tab===0?s.faceOn:active)+' / 6 faces';
+  visibilityCount(count(tab===0?s.faceOn:active)+' / 6 faces');
   netButtons.forEach((b,i)=>{
     const label=names[i]+(tab===0?' face':' guides');
     b.setAttribute('aria-label',label);b.title=label;
