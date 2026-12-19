@@ -121,8 +121,10 @@ footer svg{width:22px;height:22px}
 #edgeMap{display:block;margin:6px auto;width:min(100%,max(204px,51cqh));height:auto;max-width:310px}
 #edgeMap g{cursor:pointer;stroke:#c5c1b6;stroke-width:4}
 #edgeMap g[aria-pressed=true]{stroke:var(--a)}
-#edgeMap g:focus-visible{outline:none;stroke:#302a25}
-#edgeMap .hit{stroke:transparent;stroke-width:18}
+#edgeMap .hit{stroke:transparent;stroke-width:18;cursor:pointer}
+/* The wide transparent pointer target should never get a rectangular focus ring. */
+#edgeMap,#edgeMap *{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#edgeMap g:focus-visible .hit{stroke:currentColor;stroke-width:10;stroke-opacity:.17}
 #faceInfo{border-top:1px solid #ebe9e3}
 #faceGuides .tools{flex-wrap:wrap}
 #editFace{margin-right:auto}
@@ -169,7 +171,6 @@ footer svg{width:22px;height:22px}
  button:enabled:hover{background:#f1eee7}
  #random:hover{background:#403d36}
  #board button:hover,#net .pick:hover,#panelMenu #positions button:hover{background:#ffebdc;border-color:#db5026;color:var(--ink)}
- #edgeMap g[role=button]:hover{stroke:#302a25}
  #guideDetails:hover{background:transparent;color:var(--ink)}
  .bar button:last-child:hover{background:#ffe9df;color:var(--ink)}
  .panel.floating:hover .handle:not(.corner):before{opacity:.62}
@@ -205,8 +206,6 @@ footer svg{width:22px;height:22px}
 #linkLabel{font-size:13px;min-height:34px}
 #master:disabled{opacity:.5;cursor:default}
 #edgeMap g.far line:first-of-type{stroke-dasharray:5 6;stroke-width:2.8;opacity:.76}
-#edgeMap g.hot{stroke:#302a25}
-#edgeMap .hit{stroke:transparent;cursor:pointer}
 #net .pick:disabled{opacity:.55}
 #faceBody .lineToggle{gap:3px}
 #faceBody .lineToggle svg{width:13px;height:13px}
@@ -909,7 +908,6 @@ faceAlpha.onkeydown=e=>{if(!e.repeat&&arrows.includes(e.key))snapshot()};
 faceAlpha.oninput=()=>{s.faceAlpha[faceChoice]=+faceAlpha.value;draw()};
 
 const ns='http://www.w3.org/2000/svg';
-const edgeLayer=edgeMap;
 let edgePoints=[];
 function edgeAt(e){
   const m=edgeMap.getScreenCTM();
@@ -927,18 +925,19 @@ edges.forEach(([a,b,j],i)=>{
   };
   el.onfocus=()=>{if(el.matches(':focus-visible')){hover={type:1,i};render()}};
   el.onblur=()=>{hover=null;render()};
-  edgeLayer.append(el);edgeButtons.push(el);
+  edgeMap.append(el);edgeButtons.push(el);
 });
+// Pointer selection changes the line color. Keep focus traversal for keyboard users.
+edgeMap.onmousedown=e=>{if(e.button===0)e.preventDefault()};
 edgeMap.onpointermove=e=>{
   if(e.pointerType==='touch')return;
   const i=edgeAt(e);
   if(i===hover?.i)return;
   hover=i<0?null:{type:1,i};
-  edgeButtons.forEach((b,k)=>b.classList.toggle('hot',i===k));
   render();
 };
 edgeMap.onpointerleave=()=>{
-  edgeButtons.forEach(b=>b.classList.remove('hot'));hover=null;render();
+  hover=null;render();
 };
 edgeMap.onclick=e=>{
   const i=e.detail===0?edgeButtons.indexOf(e.target.closest('[role="button"]')):edgeAt(e);
