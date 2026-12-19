@@ -56,56 +56,19 @@ article{flex:1;height:100%}
 #resize:hover{color:var(--a)}
 #dock.compact small{display:none}
 #dock small{margin-top:3px}
-#lesson canvas{width:100%;height:150px;cursor:default;background:#f4f1e9;border-radius:9px}#lesson p{font-size:13px;line-height:1.5}#lesson button{margin:7px 0;width:100%}#lesson select,#guideStyle{margin-left:auto;max-width:145px;padding:5px;border:1px solid var(--b);border-radius:6px;background:white}#learn{cursor:pointer}</style>
+[hidden]{display:none!important}.seg{display:flex;gap:3px;background:#efeee9;padding:3px;border-radius:8px}.seg button{padding:5px 12px;border:0}.seg button[aria-pressed=true],.pick[aria-pressed=true]{background:#ffe5d2;color:#a63816}.panel{background:#fffefa;border:1px solid var(--b);border-radius:10px;padding:8px;overflow:auto;min-width:0;min-height:0}.panel section{margin:0 0 8px;gap:4px;cursor:grab;touch-action:none;font-size:13px}.panel section button,.panel section select{padding:4px;font-size:12px}.panel section span:first-child{margin-right:auto}.panel.floating{position:absolute;z-index:4;width:min(48%,420px);max-height:98%;box-shadow:0 5px 20px #33261118}.panel.docked{position:relative!important;inset:auto!important;width:100%!important;height:100%;max-height:none;box-shadow:none}.dockzone{display:flex;min-width:0;min-height:0;flex-direction:column;overflow:hidden}.dockzone .panel{flex:1}.dockzone .panel.collapsed{flex:0 0 auto;height:auto}.collapsed>*:not(section){display:none!important}#workspace{display:grid;grid-template-columns:minmax(0,var(--left,0px)) minmax(0,1fr) minmax(0,var(--right,0px));grid-template-rows:minmax(0,var(--top,0px)) minmax(0,1fr) minmax(0,var(--bottom,0px));height:100%;align-items:stretch}#workspace article{grid-area:2/2;min-height:0;height:100%;width:100%}#zone-left{grid-area:2/1}#zone-right{grid-area:2/3}#zone-top{grid-area:1/1/2/4}#zone-bottom{grid-area:3/1/4/4}#board{max-width:100%;width:min(100%,var(--board-size,100%));margin:auto}#board canvas{aspect-ratio:1}#facePanel .net{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px auto;max-width:320px}.net button{aspect-ratio:1;padding:3px;font-size:12px}.panel .actions{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.actions button{padding:6px;font-size:12px}.panel p{font-size:12px;color:#70695f}.edgeMap{width:100%;max-width:300px;display:block;margin:auto;height:auto}.edgeMap line{stroke:#c7c3ba;stroke-width:5;stroke-linecap:round;cursor:pointer}.edgeMap line.enabled{stroke:#db5026}.edgeMap line:hover{stroke:#302a25}.edgeMap line:focus{stroke:#302a25;outline:none}.panel label{min-height:32px}.panel select,#scope{max-width:150px;padding:5px;border:1px solid var(--b);border-radius:6px;background:white;margin-left:auto}.dockpreview{position:absolute;pointer-events:none;background:#db502622;border:2px dashed #db5026;z-index:8}.docktabs{display:flex;gap:4px}.docktabs button{flex:1;padding:5px;font-size:12px}.docktabs button.active{background:#ffe5d2}.split{width:100%;height:22px}.panel .sizeControl{font-size:12px}.panel .sizeControl input{min-width:30px}#guideDetails{font-size:13px}#guideDetails summary{cursor:pointer;padding:8px 0}#guideTitle{margin-bottom:8px}#facePanel .pick{min-height:32px}#dock section:before{content:none}@media(max-width:760px){#workspace{height:65dvh;position:sticky;top:0;z-index:2}#workspace article{height:100%!important} .panel.floating{width:min(85%,350px)}#hint{display:none}} </style>
 <header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Study</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
-<main><div id=workspace><div id=dock hidden><section title="Drag to move the pose grid">Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small><div id=sizeRow>Size<input aria-label="Pose grid size" type=range><output></output><div id=resize title="Drag to resize"><svg viewBox="0 0 20 20"><path d="M4 17 17 4M10 17 17 10M16 17 17 16"/></svg></div></div></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
-<aside><section>View</section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section>Guides</section><div id=guides></div><hr><section>Learning mode<input id=learn type=checkbox></section><div id=lesson hidden><canvas id=observer aria-label="Observer and sight line"></canvas><p id=look></p><label>Explain edge<select id=edge></select></label><p id=explain></p><button id=replay>Draw along</button><button id=practice>Practice hidden corner</button><button id=reveal hidden>Reveal answer</button><p id=feedback></p></div></aside></main>
+<main><div id=workspace><div id=dock class="panel floating" hidden><section title="Drag to move the pose grid">Pose grid<span id=position></span><button id=close aria-label="Hide pose grid">×</button></section><div id=board></div><small>⌘ + arrow keys · 15° steps</small><div id=sizeRow>Size<input aria-label="Pose grid size" type=range><output></output><div id=resize title="Drag to resize"><svg viewBox="0 0 20 20"><path d="M4 17 17 4M10 17 17 10M16 17 17 16"/></svg></div></div></div><div id=facePanel class="panel floating" hidden><section><span>Faces &amp; Edges</span></section><div class=seg id=faceTabs><button>Faces</button><button>Edges</button><button>Guides</button></div><div id=faceContent></div><div class=actions><button id=undo>Undo</button><button id=restore>Restore all</button></div><label><input type=checkbox id=selectMode style="margin-left:0"> Select on box</label><p id=faceStatus></p></div><article><canvas tabindex=0 aria-label="Drag or use arrow keys to rotate the box"></canvas><div id=hint></div><nav id=zoom><button aria-label="Zoom out">−</button><input type=text aria-label="Zoom percent" inputmode=numeric value=100><span>%</span><button aria-label="Zoom in">+</button></nav><footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Drag to rotate</footer></article></div>
+<aside><section>View<button id=faceOpen>Faces &amp; Edges</button></section><nav><button>Wireframe</button><button>Shaded</button></nav><hr><section>Dimensions</section><div id=dims></div><hr><section>Rotation<button id=poses><svg viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg>Pose grid</button></section><div id=angles></div><hr><section id=guideTitle>Guides <div class=seg id=styles><button data-style=cross aria-label="Horizontal and vertical">+</button><button data-style=diagonal aria-label="Diagonals">×</button></div></section><div id=guides></div></aside></main>
 <script>
 const $=s=>document.querySelector(s),cv=$('article canvas'),c=cv.getContext('2d'),values=[2,2,2,-32,21,0],v=values.slice(),on=[false,false,true,true,false],ranges=[]
 let solid=false,zoom=100
 const opacity=[100,100,85,85,55],opacityFields=[],key='box-study.settings.v1'
-let preferred=0,compact=false,pos=[.02,.9],allFaces=true,guideStyle="cross",learning=false,lessonEdges=[],selectedEdge=0,progress=1,practice=false,answerCorner=null
+let preferred=0,compact=false,pos=[.02,.9],allFaces=true,guideStyle="cross",scope="all",faceOn=Array(6).fill(true),edgeOn=Array(12).fill(true),guideOn=Array.from({length:6},()=>[true,true]),edgePreset="all",master=true,tab=0,faceChoice=5,hover=null,hit=[],history=[],layout={},selectMode=false;const names=["Left","Right","Bottom","Top","Back","Front"],facesList=[[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[0,1,3,2],[4,5,7,6]],edgesList=[];for(let i=0;i<8;i++)for(let j=0;j<3;j++){let b=i^(1<<j);if(b>i)edgesList.push([i,b,j])}
 function save(){
- try{localStorage.setItem(key,JSON.stringify({preferred,v,on,opacity,pos,allFaces,guideStyle,solid,zoom,visible:!panel.hidden}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({preferred,v,on,opacity,pos,allFaces,guideStyle,scope,faceOn,edgeOn,guideOn,edgePreset,master,layout,solid,zoom,visible:!panel.hidden}))}catch{}
 }
-const sizeInput=$('#sizeRow input'),corner=$('#resize')
-function fitPanel(){
- if(panel.hidden)return
- let max=Math.max(155,Math.min(540,area.clientWidth-8,area.clientHeight-94))
- let min=Math.min(200,max)
- let width=Math.round(Math.max(min,Math.min(max,preferred||Math.min(340,Math.max(235,area.clientWidth*.32)))))
- compact=width<280
- panel.classList.toggle('compact',compact)
- panel.style.width=width+'px'
- sizeInput.max=max;sizeInput.min=min;sizeInput.value=width
- sizeInput.style.setProperty('--v',100*(width-min)/(max-min||1)+'%')
- sizeInput.nextSibling.value=width+'px'
-}
-function resizeTo(n,x,y){
- preferred=Math.max(+sizeInput.min,Math.min(+sizeInput.max,n))
- fitPanel()
- let rx=area.clientWidth-panel.offsetWidth,ry=area.clientHeight-panel.offsetHeight
- pos=[rx>0?Math.min(1,Math.max(0,x/rx)):pos[0],ry>0?Math.min(1,Math.max(0,y/ry)):pos[1]]
- syncGrid();place();save()
-}
-sizeInput.oninput=()=>resizeTo(+sizeInput.value,panel.offsetLeft,panel.offsetTop)
-let sizing
-corner.onpointerdown=e=>{
- e.preventDefault()
- sizing={x:e.clientX,y:e.clientY,w:panel.offsetWidth,left:panel.offsetLeft,top:panel.offsetTop}
- corner.setPointerCapture(e.pointerId)
-}
-corner.onpointermove=e=>{
- if(!sizing||!corner.hasPointerCapture(e.pointerId))return
- let dx=e.clientX-sizing.x,dy=e.clientY-sizing.y
- resizeTo(sizing.w+(Math.abs(dx)>=Math.abs(dy)?dx:dy),sizing.left,sizing.top)
-}
-corner.onlostpointercapture=()=>sizing=null
-function place(){
- if(panel.hidden)return
- panel.style.left=Math.round(pos[0]*(area.clientWidth-panel.offsetWidth))+'px'
- panel.style.top=Math.round(pos[1]*(area.clientHeight-panel.offsetHeight))+'px'
-}
+const sizeInput=$('#sizeRow input');function fitPanel(){compact=false}function place(){} 
 const z=$('#zoom input')
 function scale(n){zoom=Math.max(20,Math.min(500,Math.round(n)));z.value=zoom;draw()}
 $('#zoom button').onclick=()=>scale(zoom-10)
@@ -126,35 +89,23 @@ let field=r.nextSibling
 editable(field,n=>{r.value=n;v[i]=+r.value},draw)
 r.oninput=()=>{v[i]=+r.value;draw()}
 })
-;['Grid','Axes','Horizontal line','Vertical line','Floor'].forEach((name,i)=>{
-let el=document.createElement('label')
-el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+['M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21','M12 2V13L3 19M12 13L21 19','M2 12H22M12 5V6M12 18V19','M12 2V22M5 12H6M18 12H19','M2 13L12 7 22 13 12 19ZM7 10L17 16M7 16L17 10'][i]+'"/></svg>'+name+'<input type=checkbox>'
-$('#guides').append(el)
-if(i>=2){
- let row=document.createElement('label')
- row.className='opacity'
- row.innerHTML='Opacity<input type=range min=0 max=100 aria-label="'+name+' opacity"><output></output>'
- $('#guides').append(row)
- let field=opacityFields[i]=row.querySelector('input')
- field.oninput=()=>{opacity[i]=+field.value;on[i]=r.checked=true;draw()}
-}
-let r=el.querySelector('input');r.checked=on[i];r.onchange=()=>{on[i]=r.checked;draw()}
-})
-$('#guides').insertAdjacentHTML('beforeend','<label>Guides on all faces<input type=checkbox id=all></label>')
-$('#guides').insertAdjacentHTML('beforeend','<label>Guide style<select id=guideStyle><option value="cross">Horizontal / vertical</option><option value="diagonal">Diagonals</option></select></label>')
-$('#guideStyle').onchange=e=>{guideStyle=e.target.value;lastShape='';draw()}
-$('#all').onchange=e=>{allFaces=e.target.checked;draw()}
+$('#guides').innerHTML='<label>Face guides<input id=master type=checkbox></label><div id=guideOptions><label class=opacity>Opacity<input id=globalOpacity type=range min=0 max=100><output></output></label><label>Apply to<select id=scope><option value=all>All faces</option><option value=visible>Visible faces</option><option value=selected>Selected faces</option></select></label><details id=guideDetails><summary>Individual lines</summary><div id=individual></div></details></div><hr style="margin:10px 0"><div id=extras></div>'
+function guideRow(parent,i,name){let el=document.createElement('label');el.innerHTML='<span style="width:auto;flex:1">'+name+'</span><input type=checkbox>';$(parent).append(el);let r=el.lastChild;r.dataset.guide=i;r.onchange=()=>{on[i]=r.checked;draw()};if(i>=2){let row=document.createElement('label');row.className='opacity';row.innerHTML='Opacity<input type=range min=0 max=100><output></output>';$(parent).append(row);let f=opacityFields[i]=row.querySelector('input');f.oninput=()=>{opacity[i]=+f.value;draw()}}}
+guideRow('#individual',2,'Horizontal');guideRow('#individual',3,'Vertical');guideRow('#extras',0,'Grid');guideRow('#extras',1,'Axes');guideRow('#extras',4,'Floor')
+$('#master').onchange=e=>{master=e.target.checked;draw()}
+$('#globalOpacity').oninput=e=>{opacity[2]=opacity[3]=+e.target.value;draw()}
+$('#scope').onchange=e=>{scope=e.target.value;if(scope==='selected')openFace(2);draw()}
+$('#styles').onclick=e=>{if(e.target.dataset.style){guideStyle=e.target.dataset.style;lastShape='';draw();refreshFace()}}
 const modes=[...document.querySelectorAll('aside nav button')]
 modes.forEach((b,i)=>b.onclick=()=>{solid=!!i;draw()})
-$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;guideStyle='cross';lastShape='';opacity.splice(0,5,100,100,85,85,55);allFaces=true;preferred=0;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
+$('#reset').onclick=()=>{z.value=zoom=100;v.splice(0,6,...values);solid=false;guideStyle='cross';scope='all';master=true;faceOn.fill(true);edgeOn.fill(true);guideOn=Array.from({length:6},()=>[true,true]);edgePreset='all';lastShape='';opacity.splice(0,5,100,100,85,85,55);allFaces=true;preferred=0;pos=[.02,.9];on.splice(0,5,false,false,true,true,false);draw()}
 $('#random').onclick=()=>{v.splice(3,3,...[75,65,45].map(a=>Math.round((Math.random()*2-1)*a)));draw()}
-function draw(){$('#guideStyle').value=guideStyle;fitPanel();syncGrid();place();save()
-document.querySelectorAll('#guides input[type=checkbox]').forEach((r,i)=>r.checked=i===5?allFaces:on[i])
+function draw(){fitPanel();syncGrid();save();$('#master').checked=master;$('#guideOptions').hidden=!master;$('#scope').value=scope;$('#globalOpacity').value=Math.round((opacity[2]+opacity[3])/2);$('#globalOpacity').style.setProperty('--v',$('#globalOpacity').value+'%');$('#globalOpacity').nextSibling.value=$('#globalOpacity').value+'%';document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===guideStyle));document.querySelectorAll('[data-guide]').forEach(r=>{let i=+r.dataset.guide;r.checked=on[i];if(i===2||i===3)r.previousSibling.textContent=guideStyle==='cross'?['Horizontal','Vertical'][i-2]:'Diagonal '+(i-1);if(opacityFields[i])opacityFields[i].parentNode.hidden=!on[i]});
 opacityFields.forEach((r,i)=>{r.value=opacity[i];r.style.setProperty('--v',opacity[i]+'%');r.nextSibling.value=opacity[i]+'%'})
 ranges.forEach((r,i)=>{r.value=v[i];r.style.setProperty('--v',100*(v[i]-r.min)/(r.max-r.min)+'%');r.nextSibling.value=i<3?v[i].toFixed(1):v[i]+'°'})
 modes.forEach((b,i)=>{b.classList.toggle('active',!!i===solid);b.setAttribute('aria-pressed',!!i===solid)})
 $('#hint').textContent='Y '+v[3]+'°   /   X '+v[4]+'°   /   Z '+v[5]+'°'
-render(c,cv.clientWidth,cv.clientHeight,v,solid,zoom,on,devicePixelRatio);if(learning)updateLesson()
+render(c,cv.clientWidth,cv.clientHeight,v,solid,zoom,on,devicePixelRatio);
 }
 function render(c,W,H,v,solid,zoom,on,d){
 let cv=c.canvas
@@ -175,32 +126,30 @@ for(let i=-12;i<=12;i++){let m=i*radius/4;line([f(m,-3*radius),f(m,3*radius)],'#
 c.globalAlpha=1
 let faces=[[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[0,1,3,2],[4,5,7,6]]
 let front=faces.map((face,i)=>rot([0,1,2].map(j=>j===(i>>1)?i%2?1:-1:0))[2]*D>[w,h,l][i>>1])
+const mini=cv!==document.querySelector('article canvas'),projected=pts.map(p)
+if(!mini)hit=[]
+function edgeVisible(i){let [a,b]=edgesList[i];return faces.some((f,j)=>front[j]&&f.includes(a)&&f.includes(b))}
+function edges(pass){edgesList.forEach(([a,b,j],i)=>{let visible=edgeVisible(i);if(visible!==pass)return;if(!mini&&(!edgeOn[i]||edgePreset==='visible'&&!visible||edgePreset==='hidden'&&visible||'XYZ'.includes(edgePreset)&&edgePreset!=='XYZ'[j]))return;if(solid&&!pass&& (mini||faces.some((f,n)=>front[n]&&faceOn[n])))return;line([projected[a],projected[b]],pass?'#302a25':'#99877b',pass?2.5:1.15)})}
+edges(false)
 for(let pass of [false,true])faces.forEach((face,i)=>{
-if(front[i]!==pass||(!pass&&solid))return
-let q=face.map(n=>p(pts[n]))
-if(pass)line(q,'transparent',0,solid?['#c38260','#ce8863','#a96140','#ffe0be','#dfa27a','#ffb68b'][i]:i===5?'#ff955b38':'#ecaa7620')
-line([...q,q[0]],pass?'#302a25':'#99877b',pass?(compact&&cv!==$('article canvas')?5:2.5):1.15)
+ if(front[i]!==pass)return;let q=face.map(n=>projected[n])
+ if(!mini)hit.push({type:0,i,q,front:pass})
+ if((mini||faceOn[i])&&pass)line(q,'transparent',0,solid?['#c38260','#ce8863','#a96140','#ffe0be','#dfa27a','#ffb68b'][i]:'#ecaa7620')
 })
-const mini=cv!==document.querySelector('article canvas')
+edges(true)
 for(let i=0;i<6;i++){
- if((mini||!allFaces)&&i!==5||solid&&!front[i])continue
+ if(mini&&i!==5)continue
  let axis=i>>1
  for(let j of [2,3]){
-  if(!on[j])continue
-  let dir=j===2?(axis===0?2:0):(axis===1?2:1)
-  let edge=sign=>[w,h,l].map((n,k)=>k===axis?n*(i%2?1:-1):guideStyle==='diagonal'?n*sign*(j===3&&k!==dir?-1:1):k===dir?n*sign:0)
-  c.globalAlpha=mini?1:opacity[j]/100*(front[i]?1:.45)
-  line([edge(-1),edge(1)].map(rot).map(p),'#db5026',1.8)
- }
-}
+ let dir=j===2?(axis===0?2:0):(axis===1?2:1)
+ let edge=sign=>[w,h,l].map((n,k)=>k===axis?n*(i%2?1:-1):guideStyle==='diagonal'?n*sign*(j===3&&k!==dir?-1:1):k===dir?n*sign:0)
+ let q=[edge(-1),edge(1)].map(rot).map(p)
+ if(!mini)hit.push({type:2,i,j:j-2,q,front:front[i]})
+ if(!on[j]||!mini&&(!master||!guideOn[i][j-2]||scope==='visible'&&!front[i])||solid&&!front[i])continue
+ c.globalAlpha=mini?1:opacity[j]/100*(front[i]?1:.45);line(q,'#db5026',1.8)
+ }}
 c.globalAlpha=1
-if(!mini&&learning){
- lessonEdges=[];let projected=pts.map(p)
- for(let i=0;i<8;i++)for(let j=0;j<3;j++){let b=i^(1<<j);if(b<i)continue;let A=projected[i],B=projected[b];lessonEdges.push({i,b,j,A,B,near:pts[b][2]-pts[i][2],length:Math.hypot(B[0]-A[0],B[1]-A[1]),actual:v[j]})}
- if(progress<1||practice){c.clearRect(-W/2,-H/2,W,H);let count=progress*12;lessonEdges.forEach((e,n)=>{if(practice&&answerCorner!==null&&(e.i===answerCorner||e.b===answerCorner))return;let t=Math.min(1,Math.max(0,count-n));if(t)line([e.A,e.A.map((x,k)=>x+(e.B[k]-x)*t)],'#302a25',2)})}
- else {let e=lessonEdges[selectedEdge];if(e)line([e.A,e.B],'#db5026',4)}
- if(practice&&answerCorner!==null){let q=projected[answerCorner];c.fillStyle='#db5026';c.font='14px Arial';c.fillText('?',q[0]+12,q[1]-12)}
-}
+if(!mini){edgesList.forEach(([a,b],i)=>hit.push({type:1,i,q:[projected[a],projected[b]],front:edgeVisible(i)}));if(hover){let h=hit.find(x=>x.type===hover.type&&x.i===hover.i&&(x.type!==2||x.j===hover.j));if(h)line(h.type===0?[...h.q,h.q[0]]:h.q,'#db5026',4,h.type===0?'#db502633':null)}}
 if(on[1])['#ca3933','#268360','#386cc2'].forEach((color,i)=>{
 let q=t=>p(rot([0,1,2].map(j=>j===i?t:0))),r=radius*1.12
 line([q(-r),q(r)],color,1.6);c.fillStyle=color;c.font='bold 15px Arial';c.fillText('XYZ'[i],...q(r*1.05))})
@@ -217,20 +166,6 @@ cv.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null}
 cv.onkeydown=e=>{let i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);if(i>=0){e.preventDefault();let j=i<2?3:4;v[j]=wrap(v[j]+(i%2?5:-5));draw()}}
 const panel=$('#dock'),board=$('#board')
 const area=$('#workspace'),grip=$('#dock section')
-let moving
-grip.onpointerdown=e=>{
- if(e.target.closest('button'))return
- let rect=panel.getBoundingClientRect()
- moving=[e.clientX-rect.left,e.clientY-rect.top]
- grip.setPointerCapture(e.pointerId)
-}
-grip.onpointermove=e=>{
- if(!moving||!grip.hasPointerCapture(e.pointerId))return
- let rect=area.getBoundingClientRect(),clamp=n=>Math.min(1,Math.max(0,n))
- pos=[clamp((e.clientX-rect.left-moving[0])/Math.max(1,area.clientWidth-panel.offsetWidth)),clamp((e.clientY-rect.top-moving[1])/Math.max(1,area.clientHeight-panel.offsetHeight))]
- place();save()
-}
-grip.onlostpointercapture=()=>moving=null
 let lastShape='',current
 function toggleGrid(show){
  panel.hidden=!show
@@ -239,8 +174,8 @@ function toggleGrid(show){
  try{localStorage.setItem('poseGrid',String(show))}catch{}
  draw()
 }
-$('#poses').onclick=()=>toggleGrid(panel.hidden)
-$('#close').onclick=()=>toggleGrid(false)
+$('#poses').onclick=()=>{layout.pose.open=!layout.pose.open;layout.active='pose';arrange();draw()}
+
 function indexFor(angle){return Math.max(-5,Math.min(5,Math.round(angle/15)))}
 function applyPose(x,y){v.splice(3,3,x*15,y*15,0);draw()}
 function syncGrid(){
@@ -277,40 +212,39 @@ for(let row=-5;row<=5;row++)for(let col=-5;col<=5;col++){
  b.onclick=()=>{applyPose(col,row)}
 }
 }
-let animation=0
-const edgeSelect=$('#edge')
-for(let i=0;i<12;i++){let o=document.createElement('option');o.value=i;o.textContent='Edge '+(i+1);edgeSelect.append(o)}
-edgeSelect.onchange=()=>{selectedEdge=+edgeSelect.value;draw()}
-$('#learn').onchange=e=>{learning=e.target.checked;$('#lesson').hidden=!learning;practice=false;progress=1;cancelAnimationFrame(animation);draw()}
-function updateLesson(){
- let e=lessonEdges[selectedEdge];if(!e)return
- let same=lessonEdges.filter(x=>x.j===e.j),max=Math.max(...same.map(x=>x.length))
- $('#explain').textContent='Axis '+ 'XYZ'[e.j]+'. Actual length: '+e.actual.toFixed(1)+' units. On screen: '+Math.round(e.length)+' px ('+Math.round(100*e.length/max)+'% of the longest parallel edge). '+(Math.abs(e.near)<.01?'Both endpoints are equally distant.':(e.near>0?'The second endpoint is nearer.':'The second endpoint is farther away.')+' Nearer points project at a larger scale. The line joins the projected endpoints; its slope depends on their relative positions.')
- let oc=$('#observer'),w=oc.clientWidth||260,h=150;oc.width=w*devicePixelRatio;oc.height=h*devicePixelRatio;let g=oc.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio)
- let pitch=v[4]*Math.PI/180,dy=-Math.sin(pitch)*42,ex=58,ey=76,bx=w-48,by=ey+dy
- function stroke(a,b,color='#302a25'){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.strokeStyle=color;g.lineWidth=1.5;g.stroke()}
- function circle(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill();g.strokeStyle='#302a25';g.stroke()}
- g.fillStyle='#db5026';g.beginPath();g.roundRect(23,101,68,48,15);g.fill()
- circle(30,ey,7,'white');circle(84,ey,7,'white');circle(57,ey,27,'white')
- circle(49,ey-5+dy*.12,2.5,'#302a25');circle(66,ey-5+dy*.12,2.5,'#302a25');g.beginPath();g.arc(57,ey+5,9,0,Math.PI);g.stroke()
- g.setLineDash([4,4]);stroke([ex+10,ey-5],[bx,by],'#db5026');stroke([ex+10,ey-5],[bx,ey-5],'#aaa');g.setLineDash([])
- let a=v[3]*Math.PI/180,dx=12*Math.cos(a),dz=8*Math.sin(a);g.strokeStyle='#302a25';g.strokeRect(bx-15,by-15,30,30);g.strokeRect(bx-15+dx,by-15-dz,30,30);for(let x of [-15,15])for(let y of [-15,15])stroke([bx+x,by+y],[bx+x+dx,by+y-dz])
- $('#look').textContent=(v[4]>0?'Looking up':v[4]<0?'Looking down':'Looking level')+' · schematic observer. Compare the orange sight line with the horizontal eye-level reference.'
-}
-$('#replay').onclick=()=>{practice=false;answerCorner=null;$('#reveal').hidden=true;$('#feedback').textContent='Follow the edges as they appear.';cancelAnimationFrame(animation);progress=0;let start=performance.now();function tick(t){progress=Math.min(1,(t-start)/6500);draw();if(progress<1)animation=requestAnimationFrame(tick)}animation=requestAnimationFrame(tick)}
-$('#practice').onclick=()=>{cancelAnimationFrame(animation);progress=1;practice=true;let depths=Array(8).fill(0);lessonEdges.forEach(e=>{depths[e.b]+=e.near;depths[e.i]-=e.near});answerCorner=depths.indexOf(Math.min(...depths));$('#reveal').hidden=false;$('#feedback').textContent='Imagine the three missing edges meeting at the far corner. Sketch them before revealing.';draw()}
-$('#reveal').onclick=()=>{practice=false;answerCorner=null;$('#reveal').hidden=true;$('#feedback').textContent='Check the three parallel edge families and where they meet.';draw()}
-cv.addEventListener('click',e=>{if(!learning||practice||progress<1)return;let r=cv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;let best=Infinity;lessonEdges.forEach((q,i)=>{let dx=q.B[0]-q.A[0],dy=q.B[1]-q.A[1],t=Math.max(0,Math.min(1,((x-q.A[0])*dx+(y-q.A[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-q.A[0]-t*dx,y-q.A[1]-t*dy);if(d<best){best=d;selectedEdge=i}});edgeSelect.value=selectedEdge;draw()})
+const fp=$('#facePanel'),fc=$('#faceContent');
+function snapshot(){history.push(JSON.stringify([faceOn,edgeOn,guideOn,edgePreset]));if(history.length>40)history.shift()}
+function change(fn){snapshot();fn();refreshFace();draw()}
+function openFace(t=tab){tab=t;fp.hidden=false;layout.face.open=true;arrange();refreshFace();draw()}
+$('#faceOpen').onclick=()=>{if(fp.hidden)openFace();else closePanel('face')}
+$('#faceTabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{tab=i;refreshFace()})
+$('#undo').onclick=()=>{if(history.length){[faceOn,edgeOn,guideOn,edgePreset]=JSON.parse(history.pop());refreshFace();draw()}}
+$('#restore').onclick=()=>change(()=>{faceOn.fill(true);edgeOn.fill(true);guideOn=Array.from({length:6},()=>[true,true]);edgePreset='all'})
+$('#selectMode').onchange=e=>{selectMode=e.target.checked;cv.style.cursor=selectMode?'crosshair':''}
+function pick(b,type,i,j){b.onpointerenter=()=>{hover={type,i,j};draw()};b.onpointerleave=()=>{hover=null;draw()}}
+function refreshFace(){if(fp.hidden)return;fc.replaceChildren();$('#faceTabs').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));let actions=document.createElement('div');actions.className='actions';fc.append(actions);function action(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=()=>change(fn);actions.append(b)}
+if(tab===0||tab===2){let net=document.createElement('div');net.className='net';fc.append(net);let positions=[[2,1],[2,3],[3,2],[1,2],[2,4],[2,2]];names.forEach((n,i)=>{let b=document.createElement('button');b.className='pick';b.style.gridRow=positions[i][0];b.style.gridColumn=positions[i][1];b.textContent=n;b.setAttribute('aria-pressed',tab===0?faceOn[i]:guideOn[i].some(Boolean));b.onclick=()=>{if(tab===0)change(()=>faceOn[i]=!faceOn[i]);else{faceChoice=i;refreshFace()}};pick(b,0,i);net.append(b)});action('Show all',()=>{if(tab===0)faceOn.fill(true);else guideOn.forEach(g=>g.fill(true))});action('Hide all',()=>{if(tab===0)faceOn.fill(false);else guideOn.forEach(g=>g.fill(false))});if(tab===2){let p=document.createElement('p');p.textContent=names[faceChoice]+' face · choose individual guides';fc.append(p);for(let j=0;j<2;j++){let b=document.createElement('button');b.className='pick';b.textContent=guideStyle==='cross'?['Horizontal','Vertical'][j]:'Diagonal '+(j+1);b.setAttribute('aria-pressed',guideOn[faceChoice][j]);b.onclick=()=>change(()=>guideOn[faceChoice][j]=!guideOn[faceChoice][j]);pick(b,2,faceChoice,j);fc.append(b)}}}
+else{let ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 240 200');svg.classList.add('edgeMap');let q=Array.from({length:8},(_,i)=>[55+(i&1?105:0)+(i&4?35:0),150-(i&2?105:0)-(i&4?30:0)]);edgesList.forEach(([a,b,j],i)=>{let l=document.createElementNS(ns,'line');['x1','y1','x2','y2'].forEach((k,n)=>l.setAttribute(k,[...q[a],...q[b]][n]));l.classList.toggle('enabled',edgeOn[i]);l.setAttribute('tabindex','0');l.setAttribute('role','button');l.setAttribute('aria-label','XYZ'[j]+' edge '+(i+1));l.setAttribute('aria-pressed',edgeOn[i]);l.onclick=()=>change(()=>{edgePreset='all';edgeOn[i]=!edgeOn[i]});l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.onclick()}};pick(l,1,i);svg.append(l)});fc.append(svg);for(let n of ['all','visible','hidden','X','Y','Z'])action(n==='all'?'All edges':n.length===1?n+' edges':n+' edges',()=>{edgeOn.fill(true);edgePreset=n});action('Hide all',()=>edgeOn.fill(false))}
+$('#faceStatus').textContent=faceOn.filter(Boolean).length+'/6 faces · '+edgeOn.filter(Boolean).length+'/12 enabled edges · '+guideOn.flat().filter(Boolean).length+'/12 guides'+(edgePreset!=='all'?' · '+edgePreset+' filter':'');$('#undo').disabled=!history.length}
+let tap=null;cv.addEventListener('pointerdown',e=>tap=[e.clientX,e.clientY]);cv.addEventListener('click',e=>{if(!selectMode||fp.hidden||!tap||Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>6)return;let r=cv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;function dist(q){let [a,b]=q,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}function inside(q){let yes=false;for(let i=0,j=q.length-1;i<q.length;j=i++){let a=q[i],b=q[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])yes=!yes}return yes}let list=hit.filter(h=>h.type===tab),h=tab===0?list.reverse().find(h=>inside(h.q)):list.sort((a,b)=>dist(a.q)-dist(b.q))[0];if(h&&(tab===0||dist(h.q)<18))change(()=>{if(tab===0)faceOn[h.i]=!faceOn[h.i];else if(tab===1){edgePreset='all';edgeOn[h.i]=!edgeOn[h.i]}else guideOn[h.i][h.j]=!guideOn[h.i][h.j]})})
+const panels={pose:panel,face:fp},zones={};for(let side of ['left','right','top','bottom']){let el=document.createElement('div');el.id='zone-'+side;el.className='dockzone';area.append(el);zones[side]=el}
+let preview=document.createElement('div');preview.className='dockpreview';preview.hidden=true;area.append(preview)
+function defaults(){return {pose:{side:'left',size:50,x:8,y:8,open:false},face:{side:'left',size:50,x:40,y:40,open:false},active:'pose',tabbed:true}}
+layout=defaults()
+function closePanel(id){layout[id].open=false;panels[id].hidden=true;arrange();draw()}
+function arrange(){let mobile=area.clientWidth<620;for(let side in zones){zones[side].replaceChildren();area.style.setProperty('--'+side,'0px')}let groups={left:[],right:[],top:[],bottom:[]};for(let id in panels){let p=panels[id],l=layout[id];p.hidden=!l.open;p.classList.toggle('collapsed',!!l.collapsed);let side=mobile&&['left','right'].includes(l.side)?'bottom':l.side;p.classList.toggle('floating',side==='float');p.classList.toggle('docked',side!=='float');if(!l.open||side==='float'){area.append(p);p.style.left=Math.max(0,Math.min(l.x,area.clientWidth-p.offsetWidth))+'px';p.style.top=Math.max(0,Math.min(l.y,area.clientHeight-p.offsetHeight))+'px';p.style.width=Math.min(area.clientWidth-8,Math.max(180,area.clientWidth*l.size/100))+'px'}else groups[side].push(id)}
+for(let side in groups){let ids=groups[side];if(!ids.length)continue;let vertical=side==='top'||side==='bottom',available=vertical?area.clientHeight:area.clientWidth,opposite=groups[{left:'right',right:'left',top:'bottom',bottom:'top'}[side]].length;let size=Math.min(available*(opposite?.32:.65),available*layout[ids[0]].size/100,vertical?available:area.clientHeight);area.style.setProperty('--'+side,Math.max(0,size)+'px');let zone=zones[side];if(ids.length>1&&layout.tabbed){let tabs=document.createElement('div');tabs.className='docktabs';zone.append(tabs);let active=ids.includes(layout.active)?layout.active:ids[0];ids.forEach(id=>{let b=document.createElement('button');b.textContent=id==='pose'?'Pose grid':'Faces & Edges';b.classList.toggle('active',id===active);b.onclick=()=>{layout.active=id;arrange();draw()};tabs.append(b);zone.append(panels[id]);panels[id].hidden=id!==active})}else ids.forEach(id=>zone.append(panels[id]))}
+board.style.setProperty('--board-size',Math.max(100,Math.min(panel.clientWidth-16,panel.clientHeight-75))+'px');$('#poses').lastChild.textContent=layout.pose.open?'Hide grid':'Pose grid';save()}
+for(let id in panels){let p=panels[id],head=p.querySelector('section');if(id==='pose'){$('#close').remove();$('#sizeRow').remove()}let select=document.createElement('select');select.setAttribute('aria-label','Dock position');for(let side of ['left','right','top','bottom','float'])select.add(new Option(side==='float'?'Float':side[0].toUpperCase()+side.slice(1),side));head.append(select);select.onchange=()=>{layout[id].side=select.value;layout.active=id;arrange();draw()};for(let [label,fn] of [['−',()=>{layout[id].collapsed=!layout[id].collapsed;arrange();draw()}],['×',()=>closePanel(id)]]){let b=document.createElement('button');b.textContent=label;b.onclick=fn;head.append(b)}let row=document.createElement('label');row.className='sizeControl';row.innerHTML='Size<input type=range min=25 max=65 value=50 aria-label="Panel size">';p.append(row);row.lastChild.oninput=e=>{layout[id].size=+e.target.value;arrange();draw()};let moving=null;function target(e){let r=area.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;return x<.18?'left':x>.82?'right':y<.18?'top':y>.82?'bottom':'float'}head.onpointerdown=e=>{if(e.target.closest('button,select'))return;moving=[e.clientX,e.clientY];head.setPointerCapture(e.pointerId)};head.onpointermove=e=>{if(!moving)return;let side=target(e);preview.hidden=side==='float';Object.assign(preview.style,{left:side==='right'?'50%':'0',top:side==='bottom'?'50%':'0',width:['left','right'].includes(side)?'50%':'100%',height:['top','bottom'].includes(side)?'50%':'100%'})};head.onpointerup=e=>{if(!moving)return;preview.hidden=true;if(Math.hypot(e.clientX-moving[0],e.clientY-moving[1])>5){let r=area.getBoundingClientRect();Object.assign(layout[id],{side:target(e),x:e.clientX-r.left-40,y:e.clientY-r.top-15});layout.active=id;select.value=layout[id].side;arrange();draw()}moving=null};head.onlostpointercapture=()=>{moving=null;preview.hidden=true};p.dockSelect=select;p.sizeControl=row.lastChild}
+let workspaceButton=document.createElement('button');workspaceButton.textContent='Workspace';workspaceButton.onclick=()=>{layout.tabbed=!layout.tabbed;workspaceButton.textContent=layout.tabbed?'Tabbed panels':'Stacked panels';arrange();draw()};$('#faceOpen').parentNode.after(workspaceButton);let resetLayout=document.createElement('button');resetLayout.textContent='Reset layout';resetLayout.onclick=()=>{layout=defaults();arrange();draw()};workspaceButton.after(resetLayout)
 let visible=false
 try{visible=localStorage.getItem('poseGrid')==='true'}catch{}
 try{
  let a=JSON.parse(localStorage.getItem(key))
  if(a&&a.v.length===6&&a.on.length===5&&a.opacity.length===5&&a.pos.length===2){
   v.splice(0,6,...a.v);on.splice(0,5,...a.on);opacity.splice(0,5,...a.opacity)
-  preferred=Number(a.preferred)||0;pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;guideStyle=a.guideStyle==='diagonal'?'diagonal':'cross';visible=a.visible
+  preferred=Number(a.preferred)||0;pos=a.pos;solid=a.solid;zoom=a.zoom;z.value=zoom;allFaces=a.allFaces;guideStyle=a.guideStyle==='diagonal'?'diagonal':'cross';visible=a.visible;scope=a.scope||(a.allFaces?'all':'visible');if(a.faceOn)faceOn=a.faceOn;if(a.edgeOn)edgeOn=a.edgeOn;if(a.guideOn)guideOn=a.guideOn;edgePreset=a.edgePreset||'all';master=a.master!==false;if(a.layout)layout=a.layout;else layout.pose.open=!!visible
  }
 }catch{}
-toggleGrid(visible)
-new ResizeObserver(place).observe(panel)
-new ResizeObserver(draw).observe(cv)
+for(let id in panels){panels[id].dockSelect.value=layout[id].side;panels[id].sizeControl.value=layout[id].size}arrange();refreshFace();draw();new ResizeObserver(()=>{arrange();draw()}).observe(area);new ResizeObserver(draw).observe(cv)
 </script></html>
