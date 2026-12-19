@@ -205,7 +205,7 @@ footer svg{width:22px;height:22px}
 
 #linkLabel{font-size:13px;min-height:34px}
 #master:disabled{opacity:.5;cursor:default}
-#edgeMap g.far line:first-of-type{stroke-dasharray:5 6;stroke-width:2.8;opacity:.76}
+#edgeMap g.far path:first-of-type{stroke-dasharray:5 6;stroke-width:2.8;opacity:.76}
 #net .pick:disabled{opacity:.55}
 #faceBody .lineToggle{gap:3px}
 #faceBody .lineToggle svg{width:13px;height:13px}
@@ -274,6 +274,41 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 .bar .grip{padding:5px 4px;margin-left:-3px}
 .floating .bar:hover .grip{color:var(--ink)}
 @container(max-width:270px){.bar .grip{padding:0;margin-left:0}}
+
+/* The lens and measurement controls stay tucked into View. */
+#perspective{width:100%;border:none;padding:7px 0 6px;font-weight:normal;gap:7px;min-height:34px}
+#perspective svg{color:var(--muted);width:16px;height:16px}
+#perspective span:last-child{display:flex}
+#perspective[aria-expanded=true] span:last-child{transform:rotate(180deg)}
+#perspective:hover{background:none;color:var(--ink)}
+#lensSummary{margin-left:auto;color:var(--muted);font-size:12px}
+#lensBody{margin-top:7px}
+#lensBody .switcher button{font-size:13px;padding:7px 4px;gap:5px}
+#projection button[aria-pressed=true] svg{color:var(--ink)}
+#curveRow{margin-top:6px}
+.eyeRow,.scaleTitle,#distances{display:flex;align-items:center;justify-content:space-between}
+.eyeRow{margin-top:7px}
+#compare,#resetLens,#distances button{font-size:12px;padding:5px 7px;gap:4px}
+#compare,#resetLens{color:var(--ink)}
+#compare svg,#resetLens svg{width:14px;height:14px}
+#distance{width:100%;display:block}
+#distances{margin:-2px -5px 9px}
+#distances button{border:none;color:var(--muted);font-weight:normal;min-width:44px}
+#distances button[aria-pressed=true]{font-weight:bold;color:var(--ink)}
+#lensBody p{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+.scaleDemo{padding:10px 11px;border-radius:9px;background:#f6f4ed;margin-bottom:6px}
+.scaleTitle{font-size:12px;gap:5px}
+#sizeRatio{font-weight:bold;width:auto;color:var(--ink)}
+.barPair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;margin:9px 0;font-size:12px;color:#5e594f}
+.barPair i,#lengthRail,#lengthRail i{display:block;background:var(--a);height:5px;border-radius:8px}
+.barPair i:last-child{background:#8e887e;min-width:1px}
+#measureBody{padding-bottom:6px}
+#measureAxis button[aria-pressed=true]{color:var(--measureColor)}
+#lengthRail{position:relative;margin:14px 1px 8px;background:#e9e7df}
+#lengthRail i{background:var(--measureColor)}
+#lengthRail:after{content:"";position:absolute;top:-3px;left:var(--reference);width:2px;height:11px;background:#6e6b63}
+#resetLens{margin:5px 0 0 auto;border:0;padding-right:1px}
+#resetLens:disabled{color:var(--muted);opacity:.68}
 
 </style>
 <body>
@@ -365,6 +400,38 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
     <nav class="switcher" aria-label="View" id="modes"><button>Wireframe</button><button>Shaded</button></nav>
     <label id="previewLabel">Box preview<input type="checkbox" id="previewOn"></label>
     <label id="axisOption" hidden>Preview axes<input type="checkbox" id="previewAxes"></label>
+    <button id="perspective" aria-expanded="false" aria-controls="lensBody" data-icon="perspective">
+      Perspective<span id="lensSummary">Normal</span><span data-icon="down"></span>
+    </button>
+    <div id="lensBody" hidden>
+      <div class="switcher" id="projection" role="group" aria-label="Projection">
+        <button data-icon="straight" title="Straight edges at any distance">Straight</button>
+        <button data-icon="fish" title="Curvilinear perspective">Fisheye</button>
+      </div>
+      <label id="curveRow" class="opacity" hidden>Curvature<input id="curve" type="range" min="0" max="100" step="1" aria-label="Fisheye curvature"><output></output></label>
+      <div class="eyeRow">
+        <label for="distance">Eye distance</label>
+        <button id="compare" title="Animate the move from far to close and back" aria-label="Play distance comparison" data-icon="play">Compare</button>
+      </div>
+      <input id="distance" type="range" min="0" max="100" step="1" aria-label="Eye distance">
+      <div id="distances" role="group" aria-label="Distance presets">
+        <button>Close</button><button>Normal</button><button>Far</button>
+      </div>
+      <div class="scaleDemo" title="Two equal marks seen head-on at the depths of the nearest and farthest corners">
+        <div class="scaleTitle">Equal lengths at two depths <output id="sizeRatio" aria-label="Near to far size ratio"></output></div>
+        <div class="barPair" aria-hidden="true"><span>Near</span><i></i><span>Far</span><i id="farBar"></i></div>
+        <p id="distanceNote"></p>
+      </div>
+      <label>Foreshortening<input id="measure" type="checkbox"></label>
+      <div id="measureBody" hidden>
+        <div class="switcher" id="measureAxis" role="group" aria-label="Measure through the center">
+          <button>Width</button><button>Height</button><button>Depth</button>
+        </div>
+        <div id="lengthRail" aria-hidden="true"><i></i></div>
+        <p id="lengthNote"></p>
+      </div>
+      <button id="resetLens" data-icon="reset">Reset perspective</button>
+    </div>
     <hr>
     <section>Dimensions</section><div id="dims"></div>
     <hr>
@@ -407,6 +474,10 @@ const button = (title,action) => {
 };
 const pressed = (b,value) => b.setAttribute('aria-pressed',String(!!value));
 const icons = {
+  perspective:'M3 3 21 7v10L3 21ZM3 12h18M10 5v14M16 6v12',
+  straight:'M3 4h18v16H3ZM8 4v16M16 4v16M3 12h18',
+  fish:'M4 5Q12 1 20 5Q24 12 20 19Q12 23 4 19Q0 12 4 5ZM9 4Q6 12 9 20M15 4Q18 12 15 20M3 12h18',
+  play:'M7 4 20 12 7 20Z',stop:'M5 5h14v14H5Z',
   keys:'M2 5h20v14H2ZM5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8',
   target:'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 0 .1 0ZM12 11v2',
   grip:'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01',
@@ -441,7 +512,10 @@ const faceEdges=faces.map(f=>edges.flatMap(([a,b],i)=>f.includes(a)&&f.includes(
 const settingsKey='box-study.settings.v1', layoutKey='box-study.panels.v2';
 const bits=(n,value=true)=>Array(n).fill(value);
 const frontOnly=()=>names.map((_,i)=>i===5);
+const lensDefaults=()=>({distance:50,fish:false,curve:100,measure:false,measureAxis:2});
+let distanceDemo=null;
 const defaults=()=>({
+  ...lensDefaults(),
   revision:2,preview:false,previewAxes:false,v:[2,2,2,-32,21,0],zoom:100,solid:false,guideStyle:'cross',
   scope:'front',master:true,linkGuides:true,selected:frontOnly(),
   on:[false,false,true,true,false],opacity:[100,100,100,100,55],alpha:85,
@@ -460,6 +534,9 @@ const old=read(settingsKey), saved=read(layoutKey);
 function valid(arr,n){return Array.isArray(arr)&&arr.length===n}
 if(old && valid(old.v,6) && old.v.every(Number.isFinite)){
   s.v=old.v.slice();
+  for(const key of ['distance','curve'])if(Number.isFinite(old[key]))s[key]=clamp(Math.round(old[key]),0,100);
+  if([0,1,2].includes(old.measureAxis))s.measureAxis=old.measureAxis;
+  s.fish=old.fish===true;s.measure=old.measure===true;
   s.zoom=clamp(+old.zoom||100,20,500);
   s.solid=!!old.solid;s.preview=!!old.preview;s.previewAxes=!!old.previewAxes;
   if(old.guideStyle==='diagonal')s.guideStyle='diagonal';
@@ -541,31 +618,108 @@ function updateRange(r,n,unit='%'){
   if(r.nextElementSibling?.tagName==='OUTPUT')r.nextElementSibling.value=r.value+unit;
 }
 
-// Project once. The main canvas, picking and the edge editor share these eight points.
-function project(v,W,H,zoom){
+// Construct each edge in 3D once. The canvas, faces, diagrams and hit testing
+// all use the same projected polylines, including the curved portions.
+const contours=faces.map(f=>f.map((a,k)=>{
+  const b=f[(k+1)%4],i=edges.findIndex(([u,v])=>u===Math.min(a,b)&&v===Math.max(a,b));
+  return [i,a>b];
+}));
+const axisColors=['#c03933','#197956','#3265ba'];
+function distanceFactor(n){
+  // Logarithmic travel keeps both ends of the slider useful. The closest
+  // position remains outside the bounding sphere at every orientation.
+  return 4.7*Math.pow(4.7/1.2,(n-50)/50);
+}
+function project(v,W,H,zoom,travel=distanceDemo??s.distance){
   const half=v.slice(0,3).map(x=>x/2),[w,h,l]=half;
   const [a,b,g]=v.slice(3).map(x=>x*Math.PI/180),{sin:S,cos:C}=Math;
   function rot([x,y,z]){
     const u=x*C(a)+z*S(a),t=z*C(a)-x*S(a),j=y*C(b)-t*S(b);
     return [u*C(g)-j*S(g),u*S(g)+j*C(g),y*S(b)+t*C(b)];
   }
-  const radius=Math.hypot(w,h,l),D=radius*4.7;
-  const k=zoom/100*Math.min(W*.405,H*.373)/Math.max(radius,1.65);
-  function p([x,y,z]){const f=k*D/(D-z);return [x*f,-y*f]}
+  const radius=Math.hypot(w,h,l),d=distanceFactor(travel),D=radius*d;
+  const bend=s.fish?s.curve/100:0;
+  // Straight uses f*tan(theta), equidistant fisheye uses f*theta.
+  // Frame the closest view by its bounding sphere, independent of pose.
+  // Ease into that framing with inverse distance so moving closer never
+  // abruptly zooms back out. Normal and Far retain the original scale.
+  const closest=distanceFactor(0),normal=distanceFactor(50),theta=Math.asin(1/closest);
+  const reach=closest*((1-bend)*Math.tan(theta)+bend*theta);
+  const t=clamp((1/d-1/normal)/(1/closest-1/normal),0,1);
+  const framing=1+t*(Math.min(1,1.18/reach)-1);
+  const k=zoom/100*Math.min(W*.405,H*.373)/Math.max(radius,1.65)*framing;
+  function p([x,y,z]){
+    const depth=D-z;
+    let f=k*D/depth;
+    if(bend){
+      const t=Math.hypot(x,y)/depth;
+      if(t>1e-10)f*=1-bend+bend*Math.atan(t)/t;
+    }
+    return [x*f,-y*f];
+  }
+  // Subdivide where a curved segment departs from its chord. A small
+  // tolerance also keeps thin lines smooth under strong magnification.
+  function trace(a,b){
+    const start=p(a),end=p(b);
+    if(!bend)return [start,end];
+    const out=[start];
+    function visit(u,v,lo,hi,depth){
+      const mid=[(u[0]+v[0])/2,(u[1]+v[1])/2,(u[2]+v[2])/2],q=p(mid);
+      if(depth<10&&segmentDistance(lo,hi,q[0],q[1])>.16){
+        visit(u,mid,lo,q,depth+1);visit(mid,v,q,hi,depth+1);
+      }else out.push(hi);
+    }
+    visit(a,b,start,end,0);
+    return out;
+  }
   const pts=Array.from({length:8},(_,i)=>rot([i&1?w:-w,i&2?h:-h,i&4?l:-l]));
   const corners=pts.map(p);
   const front=faces.map((_,i)=>rot([0,1,2].map(j=>j===(i>>1)?i%2?1:-1:0))[2]*D>half[i>>1]);
   const visible=edges.map((_,i)=>front.some((f,j)=>f&&faceEdges[j].includes(i)));
-  const planes=faces.map(f=>f.map(i=>corners[i]));
-  const segments=edges.map(([a,b])=>[corners[a],corners[b]]);
-  // Midpoints must be taken in object space, before the perspective divide.
+  const segments=edges.map(([a,b])=>trace(pts[a],pts[b]));
+  const planes=bend?contours.map(loop=>loop.flatMap(([i,reverse])=>{
+    const path=segments[i];
+    return reverse?path.slice(1).reverse():path.slice(0,-1);
+  })):faces.map(f=>f.map(i=>corners[i]));
+  // Construct the center guides before projection. A projected midpoint
+  // along a receding edge is rarely halfway along its image.
   const lines=faces.map((_,i)=>[0,1].map(j=>{
     const axis=i>>1,dir=j===0?(axis===0?2:0):(axis===1?2:1);
-    return [-1,1].map(sign=>p(rot(half.map((n,k)=>
+    const endpoint=sign=>rot(half.map((n,k)=>
       k===axis?n*(i%2?1:-1):s.guideStyle==='diagonal'?n*sign*(j===1&&k!==dir?-1:1):k===dir?n*sign:0
-    ))));
+    ));
+    return trace(endpoint(-1),endpoint(1));
   }));
-  return {radius,pts,corners,front,visible,planes,segments,lines,rot,p};
+  return {radius,pts,corners,front,visible,planes,segments,lines,rot,p,trace,D,half};
+}
+// Two equal, face-on test marks centered on the viewing axis at the depths
+// of the closest and farthest corners. This comparison isolates distance.
+function sizeRatio(m){
+  const z=Math.max(...m.pts.map(q=>q[2])),r=m.radius*.1;
+  return m.p([r,0,z])[0]/m.p([r,0,-z])[0]||1;
+}
+// Compare the center line of the chosen dimension against the same line
+// turned sideways at the same distance, using the actual projection.
+function measureLength(m,axis){
+  const half=m.half[axis],v=m.rot([0,1,2].map(i=>i===axis?half:0));
+  const ends=[v,v.map(x=>-x)].sort((a,b)=>a[2]-b[2]).map(m.p);
+  const [[x,y],[u,w]]=ends;
+  const sideOn=2*m.p([half,0,0])[0];
+  return {ends,ratio:sideOn?Math.hypot(x-u,y-w)/sideOn:0};
+}
+function drawLength(c,m){
+  const {ends:[a,b]}=measureLength(m,s.measureAxis);
+  const color=axisColors[s.measureAxis];
+  c.save();c.globalAlpha=1;
+  c.beginPath();c.moveTo(...a);c.lineTo(...b);
+  c.strokeStyle='#fffefa';c.lineWidth=5;c.stroke();
+  c.strokeStyle=color;c.lineWidth=2.7;c.stroke();
+  for(const point of [a,b]){
+    c.beginPath();c.arc(...point,4.4,0,Math.PI*2);
+    c.fillStyle=point===a?'#fffefa':color;c.fill();
+    c.lineWidth=2;c.strokeStyle=point===a?color:'#fffefa';c.stroke();
+  }
+  c.restore();
 }
 // Fit the identical projected shape into the editor without clipping it at high zoom.
 function fitEdges(corners){
@@ -591,11 +745,13 @@ function paint(c,m,W,H,mini=false){
     for(let y=Math.ceil(t/36)*36;y<=t+H;y+=36)line([[l,y],[l+W,y]],'#e6e4dc',1,s.opacity[0]/100);
   }
   if(!mini&&s.on[4]){
-    const y=Math.min(...pts.map(q=>q[1])),f=(x,z)=>p([x,y,z]);
+    // Clip the floor in front of the eye to avoid rays behind the viewer.
+    const y=Math.min(...pts.map(q=>q[1])),far=-3*radius,near=Math.min(3*radius,m.D*.98);
+    const tile=(a,b)=>line(m.trace(a,b),'#898375',1,s.opacity[4]/100);
     for(let i=-12;i<=12;i++){
       const q=i*radius/4;
-      line([f(q,-3*radius),f(q,3*radius)],'#898375',1,s.opacity[4]/100);
-      line([f(-3*radius,q),f(3*radius,q)],'#898375',1,s.opacity[4]/100);
+      tile([q,y,far],[q,y,near]);
+      if(q<=near)tile([far,y,q],[-far,y,q]);
     }
   }
   function guides(near){
@@ -634,6 +790,7 @@ function paint(c,m,W,H,mini=false){
     line([q(-r),q(r)],color,1.6,s.opacity[1]/100);
     c.fillStyle=color;c.font='bold 15px Arial';c.fillText('XYZ'[i],...q(r*1.05));
   });
+  if(!mini&&s.measure&&guidesAvailable())drawLength(c,m);
   c.globalAlpha=1;
 }
 function render(){
@@ -646,10 +803,15 @@ function render(){
   model=project(s.v,W,H,s.zoom);
   paint(ctx,model,W,H);
 }
-function distanceTo([a,b],x,y){
+function segmentDistance(a,b,x,y){
   const dx=b[0]-a[0],dy=b[1]-a[1];
   const t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
   return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);
+}
+function distanceTo(path,x,y){
+  let best=Infinity;
+  for(let i=1;i<path.length;i++)best=Math.min(best,segmentDistance(path[i-1],path[i],x,y));
+  return best;
 }
 function inside(q,x,y){
   let yes=false;
@@ -750,6 +912,7 @@ const styles=$$('#styles button'),modes=$$('#modes button');
 styles.forEach(b=>b.onclick=()=>{s.guideStyle=b.dataset.style;draw()});
 modes.forEach((b,i)=>b.onclick=()=>{s.solid=!!i;draw()});
 $('#reset').onclick=()=>{
+  stopDemo();
   const {linkGuides,preview,previewAxes}=s;
   s={...defaults(),linkGuides,preview,previewAxes};pan=[0,0];
   undo.length=0;hover=null;faceChoice=5;$('#selectMode').checked=false;draw();
@@ -790,8 +953,8 @@ function applyPose(x,y){s.v.splice(3,3,x*15,y*15,0);draw()}
 function syncGrid(){
   if(panel.pose.hidden||panel.pose.classList.contains('collapsed'))return;
   const [w,h,l,a,b,g]=s.v;
-  const shape=[w,h,l,s.guideStyle,s.master,allowed(5),s.on[2],s.on[3]].join(',');
-  if(shape!==lastShape){
+  const shape=[w,h,l,s.guideStyle,s.master,allowed(5),s.on[2],s.on[3],s.distance,s.fish,s.curve].join(',');
+  if(shape!==lastShape&&(!gridTimer||!lastShape)){
     for(let i=0;i<121;i++){
       const x=i%11-5,y=Math.floor(i/11)-5;
       let cell=board.children[i];
@@ -803,7 +966,7 @@ function syncGrid(){
       }
       const c=cell.firstChild.getContext('2d');
       c.setTransform(1,0,0,1,72,72);c.clearRect(-72,-72,144,144);
-      paint(c,project([w,h,l,x*15,y*15,0],144,144,100),144,144,true);
+      paint(c,project([w,h,l,x*15,y*15,0],144,144,100,s.distance),144,144,true);
     }
     lastShape=shape;
   }
@@ -919,7 +1082,7 @@ edges.forEach(([a,b,j],i)=>{
   const el=document.createElementNS(ns,'g');
   const label=faceEdges.flatMap((group,k)=>group.includes(i)?[names[k]]:[]).join(' / ')+' · '+'XYZ'[j]+' edge';
   el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',label);
-  el.innerHTML='<title>'+label+'</title><line/><line class="hit"/>';
+  el.innerHTML='<title>'+label+'</title><path/><path class="hit"/>';
   el.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();change(()=>editEdges([i]))}
   };
@@ -944,14 +1107,16 @@ edgeMap.onclick=e=>{
   if(i>=0)change(()=>editEdges([i]));
 };
 function syncEdges(){
-  const fit=fitEdges(model.corners);
-  edgePoints=edges.map(([a,b])=>[fit[a],fit[b]]);
-  edgePoints.forEach((pair,i)=>{
+  const fit=fitEdges(model.segments.flat());
+  let offset=0;
+  edgePoints=model.segments.map(path=>{
+    const start=offset;offset+=path.length;
+    return fit.slice(start,offset);
+  });
+  edgePoints.forEach((path,i)=>{
     const group=edgeButtons[i];
-    const coords=pair.flat();
-    for(const line of group.querySelectorAll('line')){
-      ['x1','y1','x2','y2'].forEach((k,j)=>line.setAttribute(k,coords[j]));
-    }
+    const d='M'+path.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join('L');
+    for(const el of group.querySelectorAll('path'))el.setAttribute('d',d);
     pressed(group,edgeActive(i));
     group.classList.toggle('far',!model.visible[i]);
   });
@@ -1381,6 +1546,115 @@ for(const side of sides){
   area.append(el);
 }
 
+// A one-shot comparison temporarily changes only the eye position. Never
+// persist a frame of the animation over the artist's chosen settings.
+const lensButton=$('#perspective'),lensBody=$('#lensBody'),compare=$('#compare');
+const eye=$('#distance'),curve=$('#curve'),projections=$$('#projection button');
+const distanceButtons=$$('#distances button'),axisButtons=$$('#measureAxis button');
+let demoFrame=0,gridTimer=0;
+function distanceLabel(n){return n===50?'Normal':n===0?'Close':n===100?'Far':n<50?'Closer':'Farther'}
+function syncLens(){
+  const value=distanceDemo??s.distance;
+  const short=(s.fish?'Fisheye · ':'')+distanceLabel(Math.round(value));
+  $('#lensSummary').textContent=short;
+  if(lensBody.hidden)return;
+  projections.forEach((b,i)=>pressed(b,s.fish===!!i));
+  $('#curveRow').hidden=!s.fish;
+  updateRange(curve,s.curve);
+  updateRange(eye,Math.round(value));
+  eye.setAttribute('aria-valuetext',distanceLabel(Math.round(value))+', '+model.D.toFixed(2)+' units from center');
+  distanceButtons.forEach((b,i)=>pressed(b,Math.round(value)===i*50));
+  const ratio=sizeRatio(model);
+  $('#sizeRatio').value=ratio.toFixed(2)+'×';
+  $('#farBar').style.width=100/ratio+'%';
+  let note='Move closer and the near mark grows relative to the far one. Zoom scales both equally.';
+  if(s.fish){
+    note=s.curve?'Try Close to see the outer edges bow. Lines through the center stay straight.'
+      :'Increase curvature to bow the outer edges. Try Close for a stronger effect.';
+  }else if(s.v[3]===0&&s.v[4]===0){
+    note='Draw the back face at '+Math.round(100/ratio)+'% of the front face’s width and height. '+
+      (s.solid?'Use Wireframe to see both faces.':'Join matching corners.');
+  }
+  $('#distanceNote').textContent=note;
+  const active=s.measure&&guidesAvailable();
+  $('#measure').disabled=!guidesAvailable();
+  $('#measure').parentElement.title=guidesAvailable()?'':'Show a face or turn off “Hide guides with faces” in Faces & Edges';
+  $('#measure').checked=active;
+  $('#measureBody').hidden=!active;
+  if(active){
+    axisButtons.forEach((b,i)=>pressed(b,s.measureAxis===i));
+    const {ratio}=measureLength(model,s.measureAxis);
+    const percent=Math.round(100*ratio),axis=axisButtons[s.measureAxis].textContent.toLowerCase();
+    const span=Math.max(1,ratio);
+    $('#measureBody').style.setProperty('--measureColor',axisColors[s.measureAxis]);
+    $('#lengthRail').style.setProperty('--reference',100/span+'%');
+    $('#lengthRail i').style.width=100*ratio/span+'%';
+    $('#lengthNote').textContent=percent===0
+      ?'0% of the side-on length. The '+axis+' line points at you, so its ends overlap.'
+      :'The '+axis+' line appears '+percent+'% as long as it would side-on. Rotate the box to compare.';
+  }
+  $('#resetLens').disabled=value===50&&!s.fish&&!s.measure&&s.curve===100&&s.measureAxis===2;
+}
+function stopDemo(){
+  if(distanceDemo===null)return;
+  cancelAnimationFrame(demoFrame);
+  distanceDemo=null;
+  compare.innerHTML=icon('play')+'Compare';
+  compare.setAttribute('aria-label','Play distance comparison');
+  compare.title='Animate the move from far to close and back';
+  draw();
+}
+function playComparison(){
+  if(distanceDemo!==null){stopDemo();return}
+  distanceDemo=s.distance;
+  compare.innerHTML=icon('stop')+'Stop';
+  compare.setAttribute('aria-label','Stop distance comparison');
+  compare.title='Return to your eye distance';
+  const original=s.distance;
+  let start;
+  function step(now){
+    if(distanceDemo===null)return;
+    if(start===undefined)start=now;
+    const elapsed=now-start;
+    const mix=(a,b,t)=>a+(b-a)*(.5-.5*Math.cos(Math.PI*clamp(t,0,1)));
+    if(elapsed<1350)distanceDemo=mix(original,100,elapsed/950);
+    else if(elapsed<4350)distanceDemo=mix(100,0,(elapsed-1350)/2350);
+    else if(elapsed<5550)distanceDemo=mix(0,original,(elapsed-4350)/1200);
+    else{stopDemo();return}
+    render();syncLens();drawPreview();syncFace();
+    demoFrame=requestAnimationFrame(step);
+  }
+  demoFrame=requestAnimationFrame(step);
+}
+compare.onclick=playComparison;
+lensButton.onclick=()=>{
+  stopDemo();lensBody.hidden=!lensBody.hidden;
+  lensButton.setAttribute('aria-expanded',String(!lensBody.hidden));
+  syncLens();
+};
+function editLens(fn,scrubbing=false){
+  stopDemo();
+  // Keep the canvas and edge editor live. Repaint all 121 thumbnails
+  // together after a pause in slider input.
+  clearTimeout(gridTimer);
+  gridTimer=scrubbing?setTimeout(()=>{gridTimer=0;syncGrid()},90):0;
+  fn();draw();
+}
+projections.forEach((b,i)=>b.onclick=()=>editLens(()=>s.fish=!!i));
+distanceButtons.forEach((b,i)=>b.onclick=()=>editLens(()=>s.distance=i*50));
+axisButtons.forEach((b,i)=>b.onclick=()=>editLens(()=>s.measureAxis=i));
+eye.oninput=()=>{const n=+eye.value;editLens(()=>s.distance=n,true)};
+curve.oninput=()=>{const n=+curve.value;editLens(()=>s.curve=n,true)};
+$('#measure').onchange=e=>{const on=e.target.checked;editLens(()=>s.measure=on)};
+$('#resetLens').onclick=()=>editLens(()=>Object.assign(s,lensDefaults()));
+document.addEventListener('pointerdown',e=>{
+  if(distanceDemo!==null&&!e.target.closest('#compare'))stopDemo();
+},true);
+document.addEventListener('keydown',e=>{
+  if(distanceDemo!==null&&!(e.target===compare&&[' ','Enter'].includes(e.key)))stopDemo();
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
+
 // Pan changes only the canvas origin. The model, the corner preview and the
 // edge map always use box-local coordinates.
 let pan=[0,0],spaceDown=false;
@@ -1408,20 +1682,24 @@ function drawPreview(){
   $('#axisOption').hidden=!s.preview;
   if(!s.preview)return;
   const c=miniBox.firstElementChild.getContext('2d');
-  const {corners,front,visible,rot}=model;
-  const scale=(s.previewAxes?35:48)/Math.max(1,...corners.map(q=>Math.hypot(...q)));
-  const q=corners.map(([x,y])=>[x*scale,y*scale]);
+  const {segments,planes,front,visible,rot}=model;
+  const scale=(s.previewAxes?35:48)/Math.max(1,...segments.flat().map(q=>Math.hypot(...q)));
   c.setTransform(2,0,0,2,120,120);c.clearRect(-60,-60,120,120);
   c.lineJoin='round';c.lineCap='round';
   function stroke(a,b,color,width){
     c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke();
   }
-  for(let i=0;i<6;i++){
-    if(!front[i])continue;
-    c.beginPath();faces[i].forEach(n=>c.lineTo(...q[n]));c.closePath();
-    c.fillStyle=palette[i];c.fill();
+  function trace(path){
+    c.beginPath();path.forEach(([x,y])=>c.lineTo(x*scale,y*scale));
   }
-  edges.forEach(([a,b],i)=>{if(visible[i])stroke(q[a],q[b],'#42362c',1.5)});
+  planes.forEach((q,i)=>{
+    if(!front[i])return;
+    trace(q);c.closePath();c.fillStyle=palette[i];c.fill();
+  });
+  segments.forEach((q,i)=>{
+    if(!visible[i])return;
+    trace(q);c.strokeStyle='#42362c';c.lineWidth=1.5;c.stroke();
+  });
   if(!s.previewAxes)return;
   // Draw the positive ends last, keeping labels legible even in a head-on view.
   const axes=['#cc3835','#23855f','#346ac8'].map((color,i)=>{
@@ -1516,12 +1794,12 @@ cv.onpointerup=e=>{
 cv.onpointercancel=cv.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null;syncNavigation()};
 
 function draw(){
-  render();syncControls();syncGrid();syncFace();syncNavigation();drawPreview();syncHelp();
+  render();syncControls();syncLens();syncGrid();syncFace();syncNavigation();drawPreview();syncHelp();
   clearTimeout(saveTimer);saveTimer=setTimeout(saveSettings,160);
 }
 arrange();draw();saveLayout();
 new ResizeObserver(()=>{hideMenu();arrange();render();syncFace();syncGrid();drawPreview()}).observe(area);
-new ResizeObserver(()=>{render();syncFace();drawPreview()}).observe(cv);
+new ResizeObserver(()=>{render();syncFace();syncLens();drawPreview()}).observe(cv);
 
 })();
 </script>
