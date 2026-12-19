@@ -1246,6 +1246,8 @@ canvas{
 .settings-panel{
   position:fixed;
   top:112px;
+  max-height:calc(100vh - 128px);
+  overflow:auto;
   right:18px;
   z-index:90;
   display:none;
@@ -1268,6 +1270,11 @@ canvas{
   gap:5px;
   margin:12px 0;
   font-size:15px;
+}
+
+.settings-panel input[type="file"]{
+  min-width:0;
+  width:100%;
 }
 
 .settings-panel input[type="range"]{
@@ -1583,6 +1590,7 @@ canvas{
 
   .settings-panel{
     top:12px;
+    max-height:calc(100vh - 24px);
     right:12px;
   }
 

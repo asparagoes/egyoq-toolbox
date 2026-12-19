@@ -1,6 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
+const {readFileSync, existsSync} = require('node:fs');
+const {resolve} = require('node:path');
 const vm = require('node:vm');
 const {parseBank} = require('../js/bank-parser.js');
 
@@ -59,7 +60,7 @@ function gameHarness(){
     }
   };
   const pending = new Map(); let timer = 0;
-  const context = vm.createContext({document, window:{addEventListener(){}}, HangmanBank:{parseBank}, console,
+  const context = vm.createContext({document, window:{addEventListener(type, fn){this[type]=fn}}, HangmanBank:{parseBank}, console,
     getComputedStyle:()=>({getPropertyValue:()=> '#000'}), confirm:()=>true,
     setTimeout:fn=>{pending.set(++timer,fn);return timer}, clearTimeout:id=>pending.delete(id),
     setInterval:()=>++timer, clearInterval(){}});
@@ -109,4 +110,55 @@ test('failed uploads preserve active bank and stale file reads cannot replace de
   await reading;
   assert.equal(h.run('questions === defaultQuestions'), true);
   assert.match(h.get('bankStatus').textContent, /Theology default/);
+});
+
+test('browser shortcuts do not play letters, but typing still does', () => {
+  const h = gameHarness();
+  h.run('startGame(); window.keydown({key:"Escape"})'); // Dismiss the opening team chooser.
+  h.run('window.keydown({key:"s", ctrlKey:true}); window.keydown({key:"u", metaKey:true});');
+  assert.equal(h.run('guessedLetters.size + wrongLetters.size'), 0);
+  h.run('window.keydown({key:"s"})');
+  assert.equal(h.run('guessedLetters.size + wrongLetters.size'), 1);
+});
+
+test('every local resource referenced by the deployed Hangman page exists', () => {
+  const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
+  for (const [, ref] of html.matchAll(/(?:src|href)="(\.[^"?]+)/g)) {
+    assert.ok(existsSync(resolve(__dirname, '..', ref)), ref);
+  }
+  assert.doesNotMatch(html, /<audio[^>]+src=/);
+});
+
+test('skipping the wheel sets the turn once, even without browser audio or fullscreen', async () => {
+  const h = gameHarness();
+  h.run('sfxOn = true; Math.random = () => 0.9; startGame(); window.keydown({key:"Escape"})');
+  assert.equal(h.run('currentTurn'), 'Right Team');
+  assert.equal(h.run('questionStartState.currentTurn'), 'Right Team');
+  assert.equal(h.get('rouletteWrap').style.display, 'none');
+  assert.equal(h.pending.size, 0);
+  assert.equal(h.get('backgroundAudio').src, undefined);
+  await h.run('toggleFullscreen()');
+  assert.equal(h.run('gameStarted'), true);
+});
+
+test('music stays local, pauses across restarts, and releases replaced files', async () => {
+  const h = gameHarness();
+  const audio = h.get('backgroundAudio');
+  const input = h.get('musicFile');
+  h.run('var revoked = []; var URL = {createObjectURL: file => "blob:"+file.name, revokeObjectURL: url => revoked.push(url)}');
+  audio.pause = () => { audio.paused = true; };
+  audio.play = async () => { audio.paused = false; };
+  const choose = name => input.handlers.change({target:{files:[{name}]}});
+  choose('first.mp3');
+  assert.equal(audio.src, 'blob:first.mp3');
+  h.run('toggleMusic()');
+  await Promise.resolve();
+  assert.equal(audio.paused, false);
+  h.run('toggleMusic(); startGame()');
+  assert.equal(audio.paused, true);
+  choose('second.mp3');
+  assert.equal(h.run('revoked[0]'), 'blob:first.mp3');
+  audio.play = async () => { throw new Error('unsupported track'); };
+  await h.run('musicEnabled = true; tryStartMusic()');
+  assert.match(h.get('musicStatus').textContent, /another song/);
 });

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hangman Quiz — Your Words &amp; Questions</title>
+  <script defer src="../../assets/js/page-guard.js"></script>
 
   <meta name="description" content="Upload a text file of words, questions and answers for a team-based Hangman quiz on any subject, or play the included theology bank." />
   <meta name="tool:description" content="Team-based Hangman for any subject. Upload your own words, questions and answers as a text file." />
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cause&family=Special+Elite&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./css/styles.css?v=20261031b">
+  <link rel="stylesheet" href="./css/styles.css?v=20261219a">
 </head>
 
 <body>
@@ -55,11 +56,11 @@
     <button class="btn" id="closeSettingsBtn">Close</button>
     <button class="btn" id="changeBankBtn" type="button">Change question bank</button>
     <p class="settings-note" id="activeBankLabel">Theology default · 20 questions</p>
+    <label>Background music (optional)<input type="file" id="musicFile" accept="audio/*"></label>
     <label>Music volume <input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.65"></label>
     <label>SFX volume <input type="range" id="sfxVolume" min="0" max="1" step="0.05" value="0.45"></label>
     <button class="btn music-toggle" id="musicToggleBtn"><span class="icon icon-music" aria-hidden="true"></span><span>Play Music</span></button>
-    <p class="settings-note" id="musicStatus">Music is ready.</p>
-    <p class="settings-note">Background music: <b>Kevin MacLeod - Rollin at 5</b></p>
+    <p class="settings-note" id="musicStatus" role="status">Choose a song from your device. It stays in this tab.</p>
   </aside>
 
   <div class="page">
@@ -117,7 +118,7 @@
     <main class="main">
       <section class="panel illustration-panel" id="figurePanel">
         <div class="illustration-wrap">
-          <canvas id="gameCanvas" width="640" height="620"></canvas>
+          <canvas data-toolbox-art id="gameCanvas" width="640" height="620"></canvas>
           <div class="lives-row" id="livesRow"></div>
         </div>
         <div class="log-row">
@@ -252,9 +253,9 @@
     </div>
   </div>
 
-  <audio id="backgroundAudio" src="./assets/audio/background-music.mp3" loop preload="auto"></audio>
+  <audio id="backgroundAudio" loop preload="none"></audio>
 
   <script src="./js/bank-parser.js?v=20261031b"></script>
-  <script src="./js/game.js?v=20261031b"></script>
+  <script src="./js/game.js?v=20261219a"></script>
 </body>
 </html>

@@ -24,42 +24,9 @@ Run parser and game-flow checks from the repository root:
 node --test tool/hangman/tests/*.test.cjs
 ```
 
-## 📁 Project Structure
+## Background music
 
-```
-Hangman/
-├── index.html              # Main HTML file
-├── css/
-│   └── styles.css         # All styling
-├── js/
-│   └── game.js            # All JavaScript logic
-├── assets/
-│   ├── audio/
-│   │   └── background-music.mp3  # Background music file (download required)
-│   └── images/            # For future image assets
-└── README.md              # This file
-```
-
-## 🎵 Setting Up Background Music
-
-The game expects the background music file at: `./assets/audio/background-music.mp3`
-
-### Option 1: Download and Save Locally (Recommended)
-1. Download the music from: https://filebin.net/yd2x4a3rx98wygvo/Kevin%20MacLeod%20-%20Rollin%20at%205%20-%20210%20-%20full.mp3
-2. Save it in the `assets/audio/` folder
-3. Rename it to `background-music.mp3`
-
-This ensures the music works even without internet and provides the best user experience.
-
-### Option 2: Use Remote URL (Not Recommended)
-If you want to use the remote URL instead, edit `js/game.js` and change:
-```javascript
-const BG_MUSIC_SRC = "./assets/audio/background-music.mp3";
-```
-to:
-```javascript
-const BG_MUSIC_SRC = "https://filebin.net/yd2x4a3rx98wygvo/Kevin%20MacLeod%20-%20Rollin%20at%205%20-%20210%20-%20full.mp3";
-```
+In **Settings**, choose a local audio file and press **Play Music**. The song loops in this tab. You can change the track, adjust the volume or pause playback. Refreshing clears the selection. The built-in sound effects work independently of music.
 
 ## 🎮 How to Play
 
@@ -179,22 +146,8 @@ All generated using Web Audio API.
 
 This project is designed for educational purposes in a Christian classroom setting.
 
-## 🚀 Deployment / Publishing
+## Publishing
 
-This tool includes basic deployment-ready metadata in `index.html`. When publishing to a static host (GitHub Pages, Netlify, Vercel, or similar):
+GitHub Pages publishes the entire Toolbox from `main`, including [Hangman](https://asparagoes.github.io/egyoq-toolbox/tool/hangman/). Keep the game in `tool/hangman/` so the shared script in `assets/js/` resolves. No separate deployment branch or background music file is needed.
 
-- Ensure the `assets/audio/background-music.mp3` file is present or edit `js/game.js` to use a remote music URL.
-- Keep the folder structure intact and upload the entire `hangman/` folder as the site root or as a subpath.
-- The `favicon.svg` is included for better browser appearance.
-
-For social previews and better embedding, consider adding Open Graph meta tags to `index.html`:
-
-<meta property="og:title" content="Hangman Quiz — Christianity Perspectives" />
-<meta property="og:description" content="Team-based Hangman quiz for classroom teaching about the human person." />
-<meta property="og:image" content="/tool/hangman/favicon.svg" />
-
-That's all — the game is ready for classroom deployment.
-
----
-
-**Enjoy the game!** 🎓✨
+The **Toolbox and Hangman tests** workflow runs with read-only repository access. Run `node --test` at the repository root to check the site and game locally.

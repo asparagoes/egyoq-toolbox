@@ -29,13 +29,11 @@ let questions = defaultQuestions;
 let tieBreaker = defaultTieBreaker;
 let bankReadVersion = 0;
 
-const BG_MUSIC_SRC = "./assets/audio/background-music.mp3";
-
 const $ = id => document.getElementById(id);
 const canvas = $("gameCanvas");
 const ctx = canvas.getContext("2d");
 const bgAudio = $("backgroundAudio");
-bgAudio.src = BG_MUSIC_SRC;
+let musicURL = "";
 
 let currentIndex = -1;
 let currentQuestion = null;
@@ -54,7 +52,7 @@ let answerRevealed = false;
 let helpStep = 0;
 let showStartAfterHelp = false;
 let sfxOn = true;
-let musicEnabled = true;
+let musicEnabled = false;
 let audioCtx = null;
 let solveAttempted = false;
 let questionStartState = null;
@@ -257,6 +255,9 @@ function chooseStartingTeam(callback){
   function close(){
     if(closed) return;
     cancelRoulette();
+    // A player can close the wheel before its animation reveals the result.
+    currentTurn = team;
+    updateTurnUI();
     if(callback) callback(team);
   }
   $("rouletteCloseBtn").onclick = close;
@@ -751,13 +752,19 @@ function drawRightFoot(){
 
 // audio
 function getAudioCtx(){
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const AudioContextType = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextType) return null;
+  if(!audioCtx){
+    try { audioCtx = new AudioContextType(); }
+    catch { return null; } // Audio can be disabled by browser settings.
+  }
   return audioCtx;
 }
 
 function playTone(freq=440, duration=.1, type="sine", vol=null){
   if(!sfxOn) return;
   const ac = getAudioCtx();
+  if(!ac) return;
   const osc = ac.createOscillator();
   const gain = ac.createGain();
   osc.type = type;
@@ -842,23 +849,41 @@ function updateMusicStatus(message){
   }
 }
 
+// A local track is optional. Do not fetch an absent MP3 when the page opens.
+$("musicFile").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if(!file) return;
+  bgAudio.pause();
+  musicEnabled = false;
+  if(musicURL) URL.revokeObjectURL(musicURL);
+  musicURL = URL.createObjectURL(file);
+  bgAudio.src = musicURL;
+  updateMusicStatus("Ready. Press Play Music to start.");
+});
+
 async function tryStartMusic(){
-  if(!musicEnabled) return;
-  if(!bgAudio.src) bgAudio.src = BG_MUSIC_SRC;
+  if(!musicEnabled || !musicURL || !bgAudio.paused) return;
+  const track = musicURL;
   bgAudio.volume = Number($("musicVolume").value);
-  bgAudio.muted = false;
   try{
     await bgAudio.play();
-    updateMusicStatus("Music is playing.");
-  } catch(e){
-    updateMusicStatus("Music was blocked. Press Play Music.");
-    console.warn("Music could not play:", e);
+    if(track === musicURL && !bgAudio.paused) updateMusicStatus("Music is playing.");
+  } catch(error){
+    if(track !== musicURL || error.name === "AbortError") return;
+    musicEnabled = false;
+    updateMusicStatus(error.name === "NotAllowedError"
+      ? "Press Play Music to allow playback."
+      : "This audio file could not play. Choose another song.");
   }
 }
 
 function toggleMusic(){
-  musicEnabled = true;
-  if(bgAudio.paused){
+  if(!musicURL){
+    $("musicFile").click();
+    return;
+  }
+  musicEnabled = bgAudio.paused;
+  if(musicEnabled){
     tryStartMusic();
   } else {
     bgAudio.pause();
@@ -879,9 +904,15 @@ function confetti(count=35){
   }
 }
 
-function toggleFullscreen(){
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
-  else document.exitFullscreen();
+async function toggleFullscreen(){
+  try {
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    const message = "Full screen is unavailable in this browser. You can keep playing here.";
+    if($("openingScreen").style.display !== "none") $("bankStatus").textContent = message;
+    else setStatus(message);
+  }
 }
 document.addEventListener("fullscreenchange", () => {
   document.body.classList.toggle("fullscreen-active", !!document.fullscreenElement);
@@ -1036,11 +1067,15 @@ $("closeWinnerBtn").onclick = () => {
 };
 
 window.addEventListener("keydown", e => {
+  // Browser shortcuts must never count as guesses, regardless of listener order.
+  if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey) return;
   const letter = e.key.toUpperCase();
 
   if(e.key === "Escape"){
+    if($("rouletteWrap").style.display === "flex") return $("rouletteCloseBtn").onclick();
+    if($("helpModal").style.display === "flex") return closeHelpModal();
     playButtonPress();
-    ["helpModal","shortcutsModal","bonusModal","tieModal","winnerModal","solveModal","rouletteWrap"].forEach(id => {
+    ["shortcutsModal","bonusModal","tieModal","winnerModal","solveModal"].forEach(id => {
       const el = $(id);
       if(el) el.style.display = "none";
     });
