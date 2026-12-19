@@ -951,6 +951,8 @@ function syncEdges(){
 }
 function syncFace(){
   const tab=layout.tab;
+  $('#linkGuides').checked=s.linkGuides;
+  $('#undo').disabled=!undo.length;
   if(panel.face.hidden||panel.face.classList.contains('collapsed'))return;
   faceTabs.forEach((b,i)=>pressed(b,i===tab));
   net.hidden=$('#faceInfo').hidden=$('#showAll').hidden=$('#hideAll').hidden=tab===1;
