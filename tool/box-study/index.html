@@ -81,7 +81,8 @@ footer svg{width:22px;height:22px}
 .panel.floating.active{z-index:5}
 .panel.moving{will-change:transform;box-shadow:0 10px 32px #3d2b1424}
 .panel .bar{flex:none;min-width:0;gap:2px;height:42px;padding:0 7px;white-space:nowrap;user-select:none;touch-action:none;font-size:14px;font-weight:bold;letter-spacing:-.25px}
-.floating .bar{cursor:grab}
+.floating .bar{cursor:default;-webkit-touch-callout:none;-webkit-user-select:none}
+.floating .bar .grip{cursor:grab}
 .panel.moving .bar{cursor:grabbing}
 .grip{display:flex;align-items:center;color:#9c968a;margin-right:4px}
 .grip svg{width:15px;height:18px}
@@ -268,8 +269,9 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 .miniDock .grip{display:none}
 .panel.miniDock .bar{cursor:default}
 
-.floating .bar .tabStrip .tab{cursor:grab;touch-action:none}
-.floating.moving .bar .tabStrip .tab{cursor:grabbing}
+.floating .bar .tabStrip .tab{cursor:pointer;touch-action:none}
+.floating.moving .bar .tabStrip .tab,.floating.moving .bar .grip{cursor:grabbing}
+.floating.moving .bar .grip,.floating.moving .bar:hover .grip{color:var(--a)}
 .bar .grip{padding:5px 4px;margin-left:-3px}
 .floating .bar:hover .grip{color:var(--ink)}
 @container(max-width:270px){.bar .grip{padding:0;margin-left:0}}
@@ -1065,7 +1067,10 @@ function arrange(){
     p.classList.toggle('active',layout.active===id);
     p.classList.toggle('collapsed',f.collapsed);
     bar.classList.toggle('grouped',joined);
-    bar.title=f.side==='float'?'Drag to move':'Use Panel options to float or move this panel';
+    bar.title=f.side==='float'?'Press and hold to move':'Use Panel options to float or move this panel';
+    for(const tab of bar.querySelectorAll('.tab')){
+      tab.title=tab.textContent+(f.side==='float'?' · Press and hold to move both panels':'');
+    }
     if(bar.dataset.side!==side){
       bar.querySelector('.options').innerHTML=icon(side);
       bar.dataset.side=side;
@@ -1247,43 +1252,54 @@ function applyGesture(){
     panel[id].style.transform='translate3d('+x+'px,'+y+'px,0)';
   }
 }
+const holdMs=320,holdSlop=6;
 function begin(e,id,dir,side){
-  if(gesture||e.button!==0)return;
+  if(gesture||e.button!==0||e.isPrimary===false)return;
   const tab=e.target.closest('.tab');
   draggedTab=null;
   if(!tab&&e.target.closest('button'))return;
   if(!side&&stateFor(id).side!=='float')return;
   if(!tab)e.preventDefault();
-  const target=tab||e.currentTarget;
+  const target=tab||e.currentTarget,move=!side&&!dir;
   target.setPointerCapture(e.pointerId);
   const bounds=side?dockLimits(side):limits(id);
-  const g=gesture={id,dir,side,bounds,start:rects[id],x:e.clientX,y:e.clientY,dx:0,dy:0};
+  const g=gesture={id,dir,side,bounds,start:rects[id],x:e.clientX,y:e.clientY,dx:0,dy:0,ready:!move};
   if(side)g.size=clamp(bounds.dim*layout.split[side]/100,bounds.min,bounds.max);
   else{
     layout.active=id;panel[id].classList.add('active');
     panel[other(id)].classList.remove('active');
-    if(!dir)panel[id].classList.add('moving');
+  }
+  if(move){
+    // Wait for a stationary press. Never collect displacement during the hold.
+    g.timer=setTimeout(()=>{
+      if(gesture!==g||g.cancelled)return;
+      g.ready=true;draggedTab=tab;
+      panel[id].classList.add('moving');
+    },holdMs);
   }
   function track(ev){
-    const dx=ev.clientX-g.x,dy=ev.clientY-g.y;
-    if(tab){
-      // An ordinary click changes tabs. A drag moves the entire floating pair.
-      if(!draggedTab&&Math.hypot(dx,dy)<4)return;
-      draggedTab=tab;
+    if(!g.ready){
+      if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>holdSlop){
+        clearTimeout(g.timer);g.cancelled=true;draggedTab=tab;
+      }
+      g.x=ev.clientX;g.y=ev.clientY;
+      return;
     }
-    g.dx=dx;g.dy=dy;
-  }
-  target.onpointermove=ev=>{
-    if(ev.pointerId!==e.pointerId)return;
-    track(ev);
+    g.dx=ev.clientX-g.x;g.dy=ev.clientY-g.y;
     if(!raf)raf=requestAnimationFrame(applyGesture);
-  };
-  target.onpointerup=target.onpointercancel=target.onlostpointercapture=ev=>{
-    if(ev.pointerId!==e.pointerId||gesture!==g)return;
-    if(ev.type==='pointerup')track(ev);
-    cancelAnimationFrame(raf);applyGesture();
+  }
+  function finish(ev){
+    if(gesture!==g)return;
+    if(ev&&ev.pointerId!==e.pointerId)return;
+    if(ev?.type==='lostpointercapture'&&ev.target!==target)return;
+    clearTimeout(g.timer);
+    if(ev?.type==='pointerup'&&!g.ready)track(ev);
+    if(ev?.type==='pointerup'&&!move)track(ev);
+    cancelAnimationFrame(raf);raf=0;
+    if(g.ready)applyGesture();
     gesture=null;
     target.onpointermove=target.onpointerup=target.onpointercancel=target.onlostpointercapture=null;
+    if(target.hasPointerCapture(e.pointerId))target.releasePointerCapture(e.pointerId);
     if(!side){
       const f=stateFor(id),r=rects[id];
       panel[id].classList.remove('moving');
@@ -1293,8 +1309,18 @@ function begin(e,id,dir,side){
       }
     }
     saveLayout();
+  }
+  g.stop=()=>finish();
+  target.onpointermove=ev=>{
+    if(ev.pointerId!==e.pointerId)return;
+    if((ev.buttons&1)===0){finish();return}
+    track(ev);
   };
+  target.onpointerup=target.onpointercancel=target.onlostpointercapture=finish;
 }
+window.addEventListener('blur',()=>gesture?.stop());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gesture?.stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')gesture?.stop()});
 for(const id of ids){
   const p=panel[id],bar=bars[id]=p.querySelector('.bar');
   const title=document.createElement('span');
@@ -1322,6 +1348,7 @@ for(const id of ids){
   close.innerHTML=icon('close');bar.append(options,collapse,close);
   launch[id].onclick=()=>panel[id].hidden||stateFor(id).collapsed?showPanel(id):closePanel(id);
   bar.onpointerdown=e=>begin(e,id,'');
+  bar.oncontextmenu=e=>{if(e.pointerType==='touch')e.preventDefault()};
   p.addEventListener('pointerdown',()=>{
     if(!grouped()&&layout.active!==id){
       layout.active=id;p.classList.add('active');panel[other(id)].classList.remove('active');
