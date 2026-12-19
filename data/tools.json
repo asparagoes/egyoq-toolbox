@@ -1,7 +1,7 @@
 [
   {
-    "title": "Box Study",
-    "description": "Rotate and resize a 3D box for drawing practice with 121 reference poses and perspective guides.",
+    "title": "Box Studio",
+    "description": "Practice drawing a 3D box with 121 reference poses, infinite perspective grids and adjustable guides.",
     "url": "./tool/box-study/",
     "thumbnail": "./assets/thumbs/box-study.png",
     "favicon": "./tool/box-study/favicon.svg",
