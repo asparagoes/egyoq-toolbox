@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Box Studio</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Box Studio</title>
 <script defer src="../../assets/js/page-guard.js"></script>
 <meta name="description" content="Practice drawing a 3D box with 121 reference poses, infinite perspective grids and adjustable guides.">
 <meta name="tool:description" content="Practice drawing a 3D box with 121 reference poses, infinite perspective grids and adjustable guides.">
@@ -130,14 +130,14 @@ footer svg{width:22px;height:22px}
 .tools span{font-size:13px;margin-right:auto;color:var(--muted)}
 #visibilityTools{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px}
 #visibilityTools #count{white-space:nowrap;font-variant-numeric:tabular-nums}
-#visibilityPair{display:flex;gap:3px;grid-column:3}
-#visibilityPair button{width:32px;height:31px;padding:0;color:#514e48}
-#visibilityPair button svg{width:19px;height:19px}
-#visibilityPair button:enabled:hover{color:var(--ink);background:var(--wash)}
-#visibilityTools #preset{width:116px;font-size:12px;height:31px}
-@container (max-width:318px) or ((min-width:470px) and (max-height:415px)){
+#visibilityTools #visibilityEye{grid-column:3;width:36px;height:32px;padding:0;color:#514e48}
+#visibilityEye svg{width:20px;height:20px}
+#visibilityTools #visibilityEye.closed{background:#f2f0ea;color:#706c63}
+#visibilityTools #visibilityEye:enabled:hover{color:var(--ink);background:var(--wash)}
+#visibilityTools #preset{width:119px;font-size:13px;height:32px}
+@container (max-width:295px) or ((min-width:470px) and (max-height:415px)){
   #visibilityTools{grid-template-columns:1fr auto}
-  #visibilityPair{grid-column:2;grid-row:1}
+  #visibilityTools #visibilityEye{grid-column:2;grid-row:1}
   #visibilityTools #preset{grid-column:1/-1;grid-row:2;width:100%}
 }
 #faceBody .tools button,.lineToggle{font-size:12px}
@@ -304,6 +304,138 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 .bar .grip{padding:5px 4px;margin-left:-3px}
 .floating .bar:hover .grip{color:var(--ink)}
 @container(max-width:270px){.bar .grip{padding:0;margin-left:0}}
+/* Keep the drawing and scrolling controls in separate touch areas. */
+html{-webkit-text-size-adjust:100%}
+body{
+  display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+  height:100vh;height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main{height:auto;min-height:0}
+aside,#faceBody,#help,#panelMenu{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#box,.bar,.handle,.splitter,#edgeMap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#traySwitch,#help .touchTip{display:none}
+#traySwitch[aria-expanded=true]{color:var(--ink);background:var(--wash);border-color:#f4c6ab}
+#boxSettings,#guideSettings{min-width:0}
+#visibilityTools #visibilityEye svg{width:20px;height:20px}
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px), (any-pointer:coarse){
+  #traySwitch{display:flex}
+  .trayHidden main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .trayHidden #settings{display:none}
+  .trayHidden #workspace{border:none}
+}
+@media (orientation:portrait) and (max-width:1100px), (orientation:portrait) and (any-pointer:coarse){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:60% minmax(0,1fr)}
+  header{padding:0 18px;height:62px;gap:8px}
+  #workspace{border-bottom:1px solid var(--b)}
+  aside{border:0;padding:0 20px 24px}
+  section{margin:15px 0 10px}
+  hr{margin:14px 0 0}
+  input[type=text],#zoom input{font-size:16px}
+}
+@media (min-width:620px) and (max-width:1100px) and (orientation:portrait),
+       (min-width:620px) and (any-pointer:coarse) and (orientation:portrait){
+  aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0;padding-inline:0}
+  #boxSettings,#guideSettings{padding:0 clamp(16px,3vw,36px)}
+  #boxSettings{display:flex;flex-direction:column;border-right:1px solid var(--b)}
+  #boxSettings>*{flex:none}
+  #dimensions{order:1}
+  #guideSettings>hr:first-child{display:none}
+  #guideTitle{min-height:44px}
+}
+@media (max-width:619px) and (orientation:portrait){
+  main{grid-template-rows:55% minmax(0,1fr)}
+  header{padding:0 12px;height:56px;gap:6px}
+}
+@media (max-width:545px){
+  #traySwitch{font-size:0;gap:0}
+  header{padding-inline:7px;gap:4px}
+  header button{padding:8px}
+}
+@media (max-width:373px){
+  #random svg{display:none}
+  header>svg{width:24px}
+  header strong{font-size:17px}
+  header button{padding-inline:6px}
+}
+@media (any-pointer:coarse){
+  button,select{touch-action:manipulation}
+  button,input[type=checkbox],select{-webkit-tap-highlight-color:transparent}
+  header button,.launch,#traySwitch,#chooseFaces, #guideDetails,#perspective,
+  #settings label,#settings .opacity,#settings #axisOption,#settings .gridPlane,
+  #settings .switcher button,#distances button,#resetLens,#compare,#shortcuts,
+  #faceBody #faceTabs button,#faceBody #pickLabel,#faceBody #linkLabel,
+  #visibilityTools #visibilityEye,#visibilityTools #preset,
+  #faceBody #editFace,#faceBody .tools button,#panelMenu button,#panelMenu label,
+  #zoom button,#help>button,#help #closeHelp{min-height:44px}
+  #visibilityTools #visibilityEye,#zoom button,#shortcuts,#styles button,#help #closeHelp{min-width:44px}
+  #settings select{min-height:39px}
+  input[type=text],#zoom input{font-size:16px;min-height:40px;min-width:52px}
+  #zoom input{min-width:36px}
+  input[type=range]{height:40px;touch-action:pan-y}
+  input::-webkit-slider-thumb{width:21px;height:21px}
+  input::-moz-range-thumb{width:18px;height:18px}
+  #settings input[type=checkbox],#faceBody input[type=checkbox]{width:40px}
+  input[type=checkbox]:before{width:18px;height:18px}
+  #individual label,#planeControls label{min-height:44px}
+  #help .touchTip{display:flex}
+  #shortcuts{bottom:5px;right:6px;font-size:0;gap:0}
+  #help{bottom:52px}
+  footer{font-size:12px;bottom:17px;padding:0 52px;text-align:center;line-height:1.3}
+  footer svg{display:none}
+  #workspace:has(.floating:not([hidden],.collapsed)) footer{display:none}
+  .panel:not(.collapsed) .bar{height:50px}
+  .bar button,.bar .tabStrip button{height:40px}
+  .bar button{width:40px}
+  .bar .tabStrip button{padding-inline:5px}
+  .bar .grip{margin-right:1px}
+  #net .pick{min-height:44px}
+  #faceBody .tools{gap:6px}
+  #visibilityTools,#faceInfo .tools{margin-block:6px}
+  #faceBody .tools.bottom{padding-top:5px;margin-block:0}
+  /* Leave room for the switches and Undo row below the 4 by 3 face net. */
+  @container (min-height:416px){
+    #net{width:min(100%,max(188px,calc((100cqh - 375px)*4/3)));margin-block:6px}
+  }
+  #faceBody .lineToggle{padding-inline:6px}
+  #hint{font-size:12px;left:14px}
+  #board button{touch-action:manipulation}
+  #board{gap:1px}
+  #keyHint{display:none}
+  #panelMenu{width:min(236px,100%)}
+  .handle[data-dir=n],.handle[data-dir=s]{height:18px}
+  .handle[data-dir=e],.handle[data-dir=w]{width:18px}
+  .handle[data-dir*=e]{right:-10px}
+  .handle[data-dir*=w]{left:-10px}
+  .handle[data-dir*=n]{top:-10px}
+  .handle[data-dir*=s]{bottom:-10px}
+  .handle.corner{width:27px;height:27px}
+  .handle svg{bottom:10px;right:10px}
+  @container (max-width:346px){
+    .bar.grouped .tabStrip button{font-size:0;gap:0;padding:0 7px}
+    .bar.grouped .tabStrip button:after{content:attr(data-short);font-size:12px}
+    #visibilityTools{grid-template-columns:1fr auto}
+    #visibilityTools #visibilityEye{grid-column:2;grid-row:1}
+    #visibilityTools #preset{grid-column:1/-1;grid-row:2;width:100%}
+  }
+  @container (max-width:294px){
+    .bar .grip,#position{display:none}
+    .bar button,.bar.grouped button:not(.tab){width:31px}
+    .panel .bar{padding-inline:6px;font-size:12px;gap:0}
+  }
+  @container (max-width:400px){
+    #help{max-height:calc(100% - 55px)}
+    footer{bottom:11px}
+  }
+}
+@media (any-pointer:coarse) and (max-width:760px) and (orientation:landscape){
+  main{grid-template-columns:minmax(0,1fr) min(44vw,286px)}
+  #settings{padding-inline:12px}
+}
+@media (any-pointer:coarse) and (max-width:535px) and (orientation:landscape){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:52% minmax(0,1fr)}
+}
+
 
 /* The lens and measurement controls stay tucked into View. */
 #perspective{width:100%;border:none;padding:7px 0 6px;font-weight:normal;gap:7px;min-height:34px}
@@ -342,11 +474,11 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
 
 </style>
 <body>
-<header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Studio</strong><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
+<header><svg viewBox="0 0 36 36"><path fill="#ff7241" d="M18 2 33 10V26L18 34 3 26V10Z"/><path d="M3 10 18 18 33 10M18 18V34M10.5 6 25.5 14V30"/></svg><strong>Box Studio</strong><button id="traySwitch" data-icon="sliders" aria-controls="settings" aria-expanded="true" title="Show or hide controls" aria-label="Controls">Controls</button><button id=reset aria-label="Reset all"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset</button><button id=random><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 16h.1M12 12h.1M8 16h.1M16 8h.1"/></svg>Random pose</button></header>
 <main>
   <div id="workspace">
     <article>
-      <canvas data-toolbox-art id="box" tabindex="0" aria-label="Drag or use arrow keys to rotate the box"></canvas>
+      <canvas data-toolbox-art id="box" tabindex="0" aria-label="Drag or use arrow keys to rotate the box" aria-describedby="gestureHint"></canvas>
       <div id="hint"></div>
       <button id="miniBox" hidden title="Recenter box" aria-label="Recenter box"><canvas width="240" height="240"></canvas></button>
       <nav id="zoom" aria-label="Zoom">
@@ -355,7 +487,7 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
         <input type="text" aria-label="Zoom percent" inputmode="numeric" value="100"><span>%</span>
         <button aria-label="Zoom in" data-icon="plus"></button>
       </nav>
-      <footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg><span>Drag to rotate</span></footer>
+      <footer><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg><span id="gestureHint">Drag to rotate</span></footer>
       <button id="shortcuts" aria-expanded="false" aria-controls="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" data-icon="keys">Shortcuts</button>
     </article>
     <div id="help" role="region" aria-label="Keyboard shortcuts" hidden>
@@ -363,6 +495,11 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
       <div id="views"></div>
       <button id="zeroView">Front · reset rotation <kbd>0</kbd></button>
       <button id="centerView">Reset pan <kbd>Ctrl / ⌘ + 0</kbd></button>
+      <div class="touchTip">Rotate <kbd>One finger</kbd></div>
+      <div class="touchTip">Pan <kbd>Two fingers</kbd></div>
+      <div class="touchTip">Zoom <kbd>Pinch</kbd></div>
+      <div class="touchTip">Roll <kbd>Twist</kbd></div>
+      <div class="touchTip">Move a panel <kbd id="moveTip">Hold title, then drag</kbd></div>
       <div>Pan <kbd>Space + drag</kbd></div>
       <div>Pan <kbd>Middle drag</kbd></div>
       <div>Rotate 5° <kbd>Arrow keys</kbd></div>
@@ -386,12 +523,9 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
             <option id="customEdges" value="custom" disabled>Custom</option>
             <option value="all">All edges</option><option value="visible">Visible edges</option>
             <option value="hidden">Hidden edges</option><option value="X">X edges</option>
-            <option value="Y">Y edges</option><option value="Z">Z edges</option><option value="none">No edges</option>
+            <option value="Y">Y edges</option><option value="Z">Z edges</option>
           </select>
-          <div id="visibilityPair" role="group" aria-label="Visibility">
-            <button id="showAll" data-icon="eyeOpen" aria-label="Show all faces" title="Show all faces"></button>
-            <button id="hideAll" data-icon="eyeClosed" aria-label="Hide all faces" title="Hide all faces"></button>
-          </div>
+          <button id="visibilityEye" type="button" aria-label="Hide faces" title="Hide faces"></button>
         </div>
         <div id="net"></div>
         <svg id="edgeMap" viewBox="0 0 240 188" role="group" aria-label="Toggle individual edges" hidden></svg>
@@ -429,7 +563,8 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
     </div>
   </div>
 
-  <aside aria-label="Box settings">
+  <aside id="settings" aria-label="Box settings">
+    <div id="boxSettings">
     <section>View<button id="faceOpen" class="launch" aria-controls="facePanel" data-icon="cube">Faces &amp; Edges</button></section>
     <nav class="switcher" aria-label="View" id="modes"><button>Wireframe</button><button>Shaded</button></nav>
     <label id="previewLabel">Box preview<input type="checkbox" id="previewOn"></label>
@@ -466,11 +601,13 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
       </div>
       <button id="resetLens" data-icon="reset">Reset perspective</button>
     </div>
-    <hr>
-    <section>Dimensions</section><div id="dims"></div>
-    <hr>
+    <div id="dimensions"><hr>
+    <section>Dimensions</section><div id="dims"></div></div>
+    <div id="rotation"><hr>
     <section>Rotation<button id="poses" class="launch" aria-controls="dock" data-icon="grid">Pose grid</button></section>
-    <div id="angles"></div>
+    <div id="angles"></div></div>
+    </div>
+    <div id="guideSettings">
     <hr>
     <section id="guideTitle">Guides
       <div id="styles" class="switcher" role="group" aria-label="Guide style">
@@ -509,6 +646,7 @@ kbd{font:12px Arial;color:var(--muted);background:#f3f1ea;padding:3px 5px;border
           <small id="gridHint" hidden></small>
         </div>
       </div>
+    </div>
     </div>
   </aside>
 </main>
@@ -563,6 +701,12 @@ for(let i=0;i<8;i++)for(let j=0;j<3;j++){
   if(b>i)edges.push([i,b,j]);
 }
 const faceEdges=faces.map(f=>edges.flatMap(([a,b],i)=>f.includes(a)&&f.includes(b)?[i]:[]));
+const traySwitch=$('#traySwitch');
+traySwitch.onclick=()=>{
+  const hidden=document.body.classList.toggle('trayHidden');
+  traySwitch.setAttribute('aria-expanded',String(!hidden));
+};
+const touchDevice=()=>!!window.matchMedia?.('(any-pointer: coarse)').matches||window.navigator?.maxTouchPoints>0;
 const settingsKey='box-study.settings.v1', layoutKey='box-study.panels.v2';
 const bits=(n,value=true)=>Array(n).fill(value);
 const frontOnly=()=>names.map((_,i)=>i===5);
@@ -577,7 +721,7 @@ const defaults=()=>({
   scope:'front',master:true,linkGuides:true,selected:frontOnly(),
   perspectiveGrid:false,gridPlanes:[false,true,false],gridFaces:[0,2,4],gridDivisions:4,gridHorizon:true,
   on:[false,false,true,true,false],opacity:[100,100,100,100,55],alpha:85,
-  faceOn:bits(6),edgeOn:bits(12),guideOn:names.map(()=>[true,true]),faceAlpha:bits(6,100),
+  facesShown:true,edgesShown:true,faceOn:bits(6),edgeOn:bits(12),guideOn:names.map(()=>[true,true]),faceAlpha:bits(6,100),
   edgePreset:'all'
 });
 function frame(){return {side:'float',w:null,h:null,x:null,y:null,collapsed:false}}
@@ -616,8 +760,13 @@ if(old && valid(old.v,6) && old.v.every(Number.isFinite)){
     if(valid(old[key],s[key].length))s[key]=old[key];
   }
   if(valid(old.guideOn,6)&&old.guideOn.every(g=>valid(g,2)))s.guideOn=old.guideOn;
-  if(['all','visible','hidden','X','Y','Z','none','custom'].includes(old.edgePreset))s.edgePreset=old.edgePreset;
-  if(old.edgePreset==null&&s.edgeOn.includes(false))s.edgePreset='custom';
+  s.facesShown=old.facesShown!==false;
+  s.edgesShown=old.edgesShown!==false&&old.edgePreset!=='none';
+  if(['all','visible','hidden','X','Y','Z','custom'].includes(old.edgePreset))s.edgePreset=old.edgePreset;
+  else if(s.edgeOn.includes(false)&&s.edgeOn.some(Boolean))s.edgePreset='custom';
+  if((!old.edgePreset||old.edgePreset==='custom')&&!s.edgeOn.some(Boolean)){
+    s.edgePreset='all';s.edgesShown=false;
+  }
   s.master=old.master!==false;
   s.linkGuides=old.linkGuides!==false;
   if(old.revision===2){
@@ -646,23 +795,30 @@ window.addEventListener('pagehide',()=>{saveSettings();saveLayout()});
 function enabledFaces(){
   return names.map((_,i)=>s.scope==='front'?i===5:s.scope==='all'||(s.scope==='visible'?model.front[i]:s.selected[i]));
 }
-const allowed=i=>!s.linkGuides||s.faceOn[i];
-const guidesAvailable=()=>!s.linkGuides||s.faceOn.some(Boolean);
+const faceActive=i=>s.facesShown&&s.faceOn[i];
+const facesVisible=()=>s.facesShown&&s.faceOn.some(Boolean);
+const allowed=i=>!s.linkGuides||faceActive(i);
+const guidesAvailable=()=>!s.linkGuides||facesVisible();
+function toggleFace(i){
+  if(!s.facesShown){s.faceOn.fill(false);s.facesShown=true}
+  s.faceOn[i]=!s.faceOn[i];
+}
 function guideActive(i,j){
   return s.master&&allowed(i)&&enabledFaces()[i]&&s.on[2+j]&&s.guideOn[i][j];
 }
 function edgeActive(i){
+  if(!s.edgesShown)return false;
   const p=s.edgePreset;
   if(p==='visible')return model.visible[i];
   if(p==='hidden')return !model.visible[i];
-  if(p==='none')return false;
   if(['X','Y','Z'].includes(p))return 'XYZ'[edges[i][2]]===p;
   return p==='all'||s.edgeOn[i];
 }
 function editEdges(indices,state){
   s.edgeOn=edges.map((_,i)=>edgeActive(i));
   for(const i of indices)s.edgeOn[i]=state??!s.edgeOn[i];
-  s.edgePreset=s.edgeOn.every(Boolean)?'all':s.edgeOn.some(Boolean)?'custom':'none';
+  s.edgesShown=s.edgeOn.some(Boolean);
+  s.edgePreset=s.edgesShown&&!s.edgeOn.every(Boolean)?'custom':'all';
 }
 function selectFaces(){
   const selected=enabledFaces();
@@ -679,8 +835,8 @@ function toggleGuide(i,j){
 }
 const undo=[];
 function snapshot(){
-  const {faceOn,edgeOn,guideOn,faceAlpha,edgePreset,master,scope,selected,on,linkGuides}=s;
-  undo.push(JSON.stringify({faceOn,edgeOn,guideOn,faceAlpha,edgePreset,master,scope,selected,on,linkGuides}));
+  const {facesShown,edgesShown,faceOn,edgeOn,guideOn,faceAlpha,edgePreset,master,scope,selected,on,linkGuides}=s;
+  undo.push(JSON.stringify({facesShown,edgesShown,faceOn,edgeOn,guideOn,faceAlpha,edgePreset,master,scope,selected,on,linkGuides}));
   if(undo.length>40)undo.shift();
 }
 function change(fn){snapshot();fn();hover=null;draw()}
@@ -1006,7 +1162,7 @@ function paint(c,m,W,H,mini=false){
   strokes(false);
   guides(false);
   planes.forEach((q,i)=>{
-    if(front[i]&&(mini||s.faceOn[i])){
+    if(front[i]&&(mini||faceActive(i))){
       line(q,null,0,1,solid?palette[i]:i===5?'#ff955b38':'#ecaa7620');
     }
   });
@@ -1068,12 +1224,12 @@ function pickBox(e){
   const r=cv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2-pan[0],y=e.clientY-r.top-r.height/2-pan[1];
   if(layout.tab===0){
     const i=model.planes.findIndex((q,k)=>model.front[k]&&inside(q,x,y));
-    if(i>=0)change(()=>{faceChoice=i;s.faceOn[i]=!s.faceOn[i]});
+    if(i>=0)change(()=>{faceChoice=i;toggleFace(i)});
   }else if(layout.tab===1){
-    const i=nearestEdge(model.segments,x,y,16);
+    const i=nearestEdge(model.segments,x,y,e.pointerType==='touch'?22:16);
     if(i>=0)change(()=>editEdges([i]));
   }else{
-    let best=16,choice;
+    let best=e.pointerType==='touch'?22:16,choice;
     model.lines.forEach((pair,i)=>{
       if(!allowed(i)||(!model.front[i]&&s.solid))return;
       pair.forEach((q,j)=>{
@@ -1257,12 +1413,6 @@ cv.onkeydown=e=>{
   const i=arrows.indexOf(e.key);
   if(i>=0){e.preventDefault();const j=i<2?3:4;s.v[j]=wrap(s.v[j]+(i%2?5:-5));draw()}
 };
-const touches=new Map();
-let drag,base;
-function distance(){
-  const [a,b]=touches.values();
-  return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1;
-}
 function picking(){return !panel.face.hidden&&!panel.face.classList.contains('collapsed')&&$('#selectMode').checked}
 
 const faceTabs=$$('#faceTabs button'),net=$('#net'),edgeMap=$('#edgeMap');
@@ -1289,22 +1439,31 @@ $('#undo').onclick=()=>{
   Object.assign(s,JSON.parse(undo.pop()));hover=null;draw();
 };
 $('#restore').onclick=()=>change(()=>{
-  s.faceOn.fill(true);s.edgeOn.fill(true);s.edgePreset='all';
+  s.facesShown=s.edgesShown=true;s.faceOn.fill(true);s.edgeOn.fill(true);s.edgePreset='all';
   s.guideOn.forEach(g=>g.fill(true));s.faceAlpha.fill(100);s.selected=frontOnly();
   s.scope='front';s.master=true;s.on[2]=s.on[3]=true;faceChoice=5;
 });
-for(const el of [$('#showAll'),$('#hideAll')]){
-  el.onclick=()=>change(()=>{
-    const show=el.id==='showAll';
-    if(layout.tab===0)s.faceOn.fill(show);
-    // Preserve the custom edge mask so the dropdown can restore it.
-    if(layout.tab===1)s.edgePreset=show?'all':'none';
-    if(layout.tab===2){
-      s.scope='selected';s.selected.fill(show);
-      if(show){s.master=true;s.guideOn.forEach(g=>g.fill(true));s.on[2]=s.on[3]=true}
-    }
-  });
+// Visibility is independent of the filter, including while the box rotates.
+const visibilityEye=$('#visibilityEye');
+function anyGuides(){
+  return names.some((_,i)=>guideActive(i,0)||guideActive(i,1));
 }
+visibilityEye.onclick=()=>change(()=>{
+  if(layout.tab===0){
+    s.facesShown=!facesVisible();
+    if(s.facesShown&&!s.faceOn.some(Boolean))s.faceOn.fill(true);
+  }else if(layout.tab===1){
+    s.edgesShown=!s.edgesShown;
+  }else{
+    s.master=!anyGuides();
+    if(s.master&&!anyGuides()){
+      // Recover a set cleared one line at a time.
+      if(!s.on[2]&&!s.on[3])s.on[2]=s.on[3]=true;
+      if(!enabledFaces().some((yes,i)=>yes&&allowed(i)))s.scope='all';
+      if(!anyGuides())s.guideOn.forEach(pair=>pair.fill(true));
+    }
+  }
+});
 $('#preset').onchange=e=>change(()=>{s.edgePreset=e.target.value});
 $('#groupEdges').onclick=()=>change(()=>{
   const group=faceEdges[faceChoice];
@@ -1322,7 +1481,7 @@ names.forEach((n,i)=>{
   $('#editFace').add(new Option(n,i));
   const b=button(n,()=>change(()=>{
     faceChoice=i;
-    if(layout.tab===0)s.faceOn[i]=!s.faceOn[i];
+    if(layout.tab===0)toggleFace(i);
     else toggleFaceGuides(i);
   }));
   b.className='pick';b.textContent=n;
@@ -1342,11 +1501,13 @@ faceAlpha.oninput=()=>{s.faceAlpha[faceChoice]=+faceAlpha.value;draw()};
 
 const ns='http://www.w3.org/2000/svg';
 let edgePoints=[];
+let edgeTouch=false;
+edgeMap.onpointerdown=e=>{edgeTouch=e.pointerType==='touch'};
 function edgeAt(e){
   const m=edgeMap.getScreenCTM();
   if(!m)return -1;
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
-  return nearestEdge(edgePoints,p.x,p.y,e.pointerType==='touch'?15:10);
+  return nearestEdge(edgePoints,p.x,p.y,e.pointerType==='touch'||(e.type==='click'&&edgeTouch)?18:10);
 }
 edges.forEach(([a,b,j],i)=>{
   const el=document.createElementNS(ns,'g');
@@ -1403,11 +1564,15 @@ function syncFace(){
   if(panel.face.hidden||panel.face.classList.contains('collapsed'))return;
   faceTabs.forEach((b,i)=>pressed(b,i===tab));
   net.hidden=$('#faceInfo').hidden=tab===1;
-  for(const id of ['showAll','hideAll']){
-    const b=$('#'+id),label=(id==='showAll'?'Show':'Hide')+' all '+['faces','edges','guides'][tab];
-    if(b.title!==label){b.title=label;b.setAttribute('aria-label',label)}
-    b.disabled=tab===2&&!guidesAvailable();
+  const open=tab===0?facesVisible():tab===1?s.edgesShown:anyGuides();
+  const label=(open?'Hide ':'Show ')+['faces','edges','guides'][tab];
+  if(visibilityEye.title!==label||!visibilityEye.firstElementChild){
+    visibilityEye.title=label;
+    visibilityEye.setAttribute('aria-label',label);
+    visibilityEye.innerHTML=icon(open?'eyeOpen':'eyeClosed');
+    visibilityEye.classList.toggle('closed',!open);
   }
+  visibilityEye.disabled=tab===2&&!guidesAvailable();
   $('#preset').hidden=tab!==1;
   edgeMap.toggleAttribute('hidden',tab!==1);
   $('#linkLabel').hidden=$('#faceEdges').hidden=tab!==0;
@@ -1419,11 +1584,11 @@ function syncFace(){
     syncEdges();return;
   }
   const active=names.map((_,i)=>[0,1].some(j=>guideActive(i,j)));
-  visibilityCount(count(tab===0?s.faceOn:active)+' / 6 faces');
+  visibilityCount(count(tab===0?names.map((_,i)=>faceActive(i)):active)+' / 6 faces');
   netButtons.forEach((b,i)=>{
     const label=names[i]+(tab===0?' face':' guides');
     b.setAttribute('aria-label',label);b.title=label;
-    pressed(b,tab===0?s.faceOn[i]:active[i]);
+    pressed(b,tab===0?faceActive(i):active[i]);
     b.disabled=tab===2&&!allowed(i);
     b.classList.toggle('editing',i===faceChoice);
     b.classList.toggle('muted',b.disabled);
@@ -1451,7 +1616,7 @@ const holdSwitch=$('#holdToDrag');
 // waits for a hold, while mouse, trackpad and pen can move immediately.
 function needsHold(pointerType){
   if(typeof layout.holdToDrag==='boolean')return layout.holdToDrag;
-  return pointerType?pointerType==='touch':!!window.matchMedia?.('(pointer: coarse)').matches;
+  return pointerType?pointerType==='touch':touchDevice();
 }
 let menuId=null,gesture=null,raf=0,draggedTab=null;
 const bothOpen=()=>ids.every(id=>layout.open[id]);
@@ -1468,9 +1633,9 @@ function limits(id){
 }
 function floatRect(id){
   const f=stateFor(id),{minW,minH,maxW,maxH,W,H}=limits(id);
-  const defW=poseOnly(id)?clamp(W*.32,254,340):grouped()?360:324;
+  const defW=touchDevice()?(poseOnly(id)?356:364):poseOnly(id)?clamp(W*.32,254,340):grouped()?360:324;
   const w=clamp(f.w??Math.min(defW,W-24),minW,maxW);
-  const h=f.collapsed?44:clamp(poseOnly(id)?w+57:f.h??Math.min(486,H-24),minH,maxH);
+  const h=f.collapsed?44:clamp(poseOnly(id)?w+57:f.h??Math.min(touchDevice()?536:486,H-24),minH,maxH);
   const fromRight=!layout.joined&&id==='face';
   let x=f.x??(fromRight?W-w-16:16),y=f.y??(fromRight?65:H-h-22);
   if(f.collapsed&&f.side!=='float'){
@@ -1805,7 +1970,10 @@ for(const id of ids){
     pressed(tab,key===id);tabs.append(tab);
   }
   bar.append(tabs);
-  const options=button('Panel options',e=>showMenu(id,e.pointerType));
+  // Some Safari versions report a mouse click following a touch.
+  let opener;
+  const options=button('Panel options',e=>showMenu(id,e.detail?opener||e.pointerType:undefined));
+  options.onpointerdown=e=>{opener=e.pointerType};
   options.className='options';options.setAttribute('aria-expanded','false');options.setAttribute('aria-controls','panelMenu');
   const collapse=button('Minimize',()=>{
     const f=stateFor(id);f.collapsed=!f.collapsed;updatePanels();
@@ -1972,10 +2140,13 @@ function setView(n){
 }
 function center(){pan=[0,0];render();syncNavigation()}
 function syncNavigation(){
-  const grabbing=drag?.pan;
+  const grabbing=drag?.pan||!!pair;
   const selecting=picking();
   cv.style.cursor=grabbing?'grabbing':spaceDown?'grab':selecting?'crosshair':'';
-  $('footer span').textContent=grabbing||spaceDown?'Drag to pan':selecting?'Tap a '+['face','line','guide'][layout.tab]+' to toggle · Drag to rotate':'Drag to rotate';
+  const hint=pair?'Pan · Pinch to zoom · Twist to roll':grabbing||spaceDown?'Drag to pan':
+    selecting?'Tap a '+['face','line','guide'][layout.tab]+' to toggle · Drag to rotate':
+    touchDevice()?'Drag to rotate · Two fingers to pan · Pinch to zoom':'Drag to rotate';
+  if($('#gestureHint').textContent!==hint)$('#gestureHint').textContent=hint;
   $('#recenter').hidden=!pan[0]&&!pan[1];
 }
 function drawPreview(){
@@ -2041,7 +2212,10 @@ function syncHelp(){
 }
 function toggleHelp(show){
   help.hidden=!show;keyButton.setAttribute('aria-expanded',String(show));
-  if(show){hideMenu();syncHelp();$('#closeHelp').focus()}
+  if(show){
+    $('#moveTip').textContent=needsHold('touch')?'Hold title, then drag':'Drag its title';
+    hideMenu();syncHelp();$('#closeHelp').focus({preventScroll:true});
+  }
 }
 keyButton.onclick=()=>toggleHelp(help.hidden);
 $('#closeHelp').onclick=()=>{toggleHelp(false);keyButton.focus()};
@@ -2067,42 +2241,127 @@ document.addEventListener('keydown',e=>{
 });
 function releaseSpace(){spaceDown=false;syncNavigation()}
 document.addEventListener('keyup',e=>{if(e.key===' ')releaseSpace()});
-window.addEventListener('blur',()=>{touches.clear();drag=null;releaseSpace()});
+// All canvas gestures use CSS pixels. Keep the point between the fingers
+// fixed in the drawing as the distance and angle change together.
+const touches=new Map();
+let drag=null,pair=null,canvasFrame=0;
+function fingers(rect){
+  const [a,b]=touches.values();
+  const dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
+  return {
+    x:(a.clientX+b.clientX-rect.width)/2-rect.left,
+    y:(a.clientY+b.clientY-rect.height)/2-rect.top,
+    span:Math.max(12,Math.hypot(dx,dy)),angle:Math.atan2(dy,dx)
+  };
+}
+function transformPair(){
+  const p=fingers(pair.rect),start=pair.start;
+  const diff=p.angle-start.angle;
+  const degrees=Math.atan2(Math.sin(diff),Math.cos(diff))*180/Math.PI;
+  // Ignore small angle changes while pinching or panning. Ease into a
+  // deliberate twist, then match its angle exactly.
+  const twist=Math.round(degrees*clamp((Math.abs(degrees)-6)/10,0,1));
+  const ratio=Math.abs(p.span-start.span)<2?1:p.span/start.span;
+  s.zoom=clamp(Math.round(pair.zoom*ratio),20,500);
+  s.v[5]=wrap(pair.roll-twist);
+  const k=s.zoom/pair.zoom,angle=twist*Math.PI/180;
+  const c=k*Math.cos(angle),d=k*Math.sin(angle);
+  const x=pair.pan[0]-start.x,y=pair.pan[1]-start.y;
+  pan=[p.x+c*x-d*y,p.y+d*x+c*y];
+  draw();
+}
+function moveCanvas(){
+  canvasFrame=0;
+  if(pair)return transformPair();
+  if(!drag||!drag.moved)return;
+  const e=touches.get(drag.id);
+  if(!e)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(drag.pan){
+    pan=[drag.start[0]+dx,drag.start[1]+dy];render();syncNavigation();return;
+  }
+  s.v[3]=wrap(drag.a+dx*.5);s.v[4]=wrap(drag.b+dy*.5);
+  draw();
+}
+function flushCanvas(){
+  if(!canvasFrame)return;
+  cancelAnimationFrame(canvasFrame);
+  moveCanvas();
+}
+function cancelCanvas(){
+  cancelAnimationFrame(canvasFrame);canvasFrame=0;
+  const ids=[...touches.keys()];
+  touches.clear();drag=pair=null;
+  for(const id of ids)if(cv.hasPointerCapture(id))cv.releasePointerCapture(id);
+  releaseSpace();
+}
+window.addEventListener('blur',cancelCanvas);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelCanvas()});
 cv.onauxclick=e=>{if(e.button===1)e.preventDefault()};
 cv.onpointerdown=e=>{
-  if(e.button!==0&&e.button!==1)return;
+  if((e.button!==0&&e.button!==1)||gesture)return;
+  // Give the Pencil priority over stray finger or palm contacts.
+  if(e.pointerType==='pen'&&touches.size)cancelCanvas();
+  if(touches.size&&(e.pointerType!=='touch'||touches.size>=2||
+    touches.values().next().value.pointerType!=='touch'))return;
   const moving=e.button===1||spaceDown;
   if(moving)e.preventDefault();
-  cv.focus({preventScroll:true});
+  if(!touches.size)cv.focus({preventScroll:true});
+  flushCanvas();
   touches.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);
-  if(touches.size>=2){drag=null;base=s.zoom/distance();return}
-  drag={x:e.clientX,y:e.clientY,a:s.v[3],b:s.v[4],moved:false,pan:moving,start:pan};
+  if(touches.size===2){
+    const rect=cv.getBoundingClientRect();
+    drag=null;pair={rect,start:fingers(rect),pan,zoom:s.zoom,roll:s.v[5]};
+  }else{
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:s.v[3],b:s.v[4],moved:false,pan:moving,start:pan,
+      slop:e.pointerType==='touch'?6:picking()?5:1};
+  }
   syncNavigation();
 };
 cv.onpointermove=e=>{
   if(!touches.has(e.pointerId))return;
   touches.set(e.pointerId,e);
-  if(touches.size>=2)return scale(base*distance());
-  if(!drag)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(drag.pan){pan=[drag.start[0]+dx,drag.start[1]+dy];render();syncNavigation();return}
-  if(!drag.moved&&Math.hypot(dx,dy)<(picking()?5:1))return;
-  drag.moved=true;s.v[3]=wrap(drag.a+dx*.5);s.v[4]=wrap(drag.b+dy*.5);
-  draw();
+  if(!pair){
+    if(!drag)return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<drag.slop)return;
+    drag.moved=true;
+  }
+  // Coalesce both fingers' moves before computing scale and roll.
+  if(e.pointerType==='touch'){
+    if(!canvasFrame)canvasFrame=requestAnimationFrame(moveCanvas);
+  }else moveCanvas();
 };
 cv.onpointerup=e=>{
-  if(drag&&!drag.pan&&!drag.moved&&picking())pickBox(e);
-  touches.delete(e.pointerId);drag=null;syncNavigation();
+  if(!touches.has(e.pointerId))return;
+  flushCanvas();
+  const tap=drag&&!drag.pan&&!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<drag.slop;
+  // A remaining finger after a pinch cannot rotate or select on release.
+  touches.delete(e.pointerId);drag=pair=null;
+  if(tap&&picking())pickBox(e);
+  syncNavigation();
 };
-cv.onpointercancel=cv.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null;syncNavigation()};
+cv.onpointercancel=cv.onlostpointercapture=e=>{
+  if(touches.has(e.pointerId))cancelCanvas();
+};
 
 function draw(){
   render();syncControls();syncLens();syncGrid();syncFace();syncNavigation();drawPreview();syncHelp();
   clearTimeout(saveTimer);saveTimer=setTimeout(saveSettings,160);
 }
 arrange();draw();saveLayout();
-new ResizeObserver(()=>{hideMenu();arrange();render();syncFace();syncGrid();drawPreview()}).observe(area);
-new ResizeObserver(()=>{render();syncFace();syncLens();drawPreview()}).observe(cv);
+new ResizeObserver(()=>{gesture?.stop();hideMenu();arrange();render();syncFace();syncGrid();drawPreview()}).observe(area);
+let canvasSize=[cv.clientWidth,cv.clientHeight];
+new ResizeObserver(()=>{
+  const w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&h&&(w!==canvasSize[0]||h!==canvasSize[1])){
+    if(touches.size)cancelCanvas();
+    // Keep the same part of the model in view across resizes and rotation.
+    const fit=(a,b)=>Math.min(a*.405,b*.373);
+    const k=fit(w,h)/(fit(...canvasSize)||fit(w,h));
+    pan=pan.map(v=>v*k);canvasSize=[w,h];
+  }
+  render();syncFace();syncLens();drawPreview();
+}).observe(cv);
 
 })();
 </script>
