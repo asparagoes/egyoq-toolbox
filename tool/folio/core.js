@@ -1,6 +1,6 @@
 // Import and document formatting. Never execute imported HTML.
 const CDN="https://cdn.jsdelivr.net/npm/";
-export const defaults={format:"PDF",batch:"separate",theme:"Substack",family:"serif",serifFont:"Source Serif 4",sansFont:"Roboto",mode:"continuous",paper:"A5",size:12,line:1.5,margin:15,orientation:"portrait",align:"left",pageNumbers:false,flatten:false,jpegQuality:90,rasterDpi:"192",images:"balanced",quality:"high",allowImageRelay:true,links:"sup",source:true,filename:"{title}",remember:true,zip:["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"]};
+export const defaults={format:"PDF",batch:"separate",theme:"Substack",family:"serif",serifFont:"Source Serif 4",sansFont:"Roboto",mode:"continuous",paper:"A5",size:12,line:1.5,margin:15,orientation:"portrait",align:"left",pageNumbers:false,flatten:false,flattenEncoding:"lossless",jpegQuality:95,rasterDpi:"300",images:"balanced",quality:"high",allowImageRelay:true,links:"sup",source:true,filename:"{title}",remember:true,zip:["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"]};
 export const formats=["PDF","EPUB","DOCX","Markdown","PNG","JPEG","HTML"];
 export const ext={PDF:"pdf",EPUB:"epub",DOCX:"docx",Markdown:"md",PNG:"png",JPEG:"jpg",HTML:"html",ZIP:"zip"};
 export const dimensions={A3:[297,420],A4:[210,297],A5:[148,210],A6:[105,148],Letter:[215.9,279.4],Legal:[215.9,355.6]};
@@ -113,7 +113,7 @@ function imageSources(img,source){
  const candidates=sets.flatMap(x=>srcsetURLs(x,source)).sort((a,b)=>b.rank-a.rank);
  const direct=["data-src","data-original","data-lazy-src","data-original-src","data-url","src"].map(k=>safeURL(img.getAttribute(k),source,true)).filter(Boolean);
  let retained=[];try{retained=JSON.parse(img.getAttribute("data-folio-sources")||"[]");if(!Array.isArray(retained))retained=[]}catch{}
- const primary=[...candidates.filter(x=>x.rank<=2400),...candidates.filter(x=>x.rank>2400)].map(x=>x.url);
+ const primary=[...candidates.filter(x=>x.rank<=3600),...candidates.filter(x=>x.rank>3600)].map(x=>x.url);
  const urls=[...new Set([...primary,...direct,...retained.map(x=>safeURL(x,source,true))].filter(Boolean))];
  // Known original public asset is another option, not a reconstructed image.
  return [...new Set([...urls.flatMap(u=>[u,substackOriginal(u)]).filter(Boolean)])].slice(0,8)
@@ -262,24 +262,39 @@ async function fetchPhoto(url,timeout=9000){
  const b=await r.blob();if(!b.size||b.size>48*1024*1024)throw new Error("Image exceeds download limit");return b
  }finally{clearTimeout(timer)}
 }
+function blobDataURL(blob,type){
+ return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(new Blob([blob],{type}))})
+}
+async function sourcePhotoType(blob){
+ const bytes=new Uint8Array(await blob.slice(0,131072).arrayBuffer());
+ if(bytes.length>8&&[137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))return "image/png";
+ // Re-encode EXIF-bearing JPEGs instead of risking an incorrect orientation in PDF.
+ if(bytes[0]===255&&bytes[1]===216&&!new TextDecoder("latin1").decode(bytes).includes("Exif\0\0"))return "image/jpeg";
+ return ""
+}
 async function decodePhoto(blob,s){
  const obj=URL.createObjectURL(blob);
  try{const im=new Image();im.src=obj;await im.decode();
  const nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)throw new Error("Invalid image");
+ // High quality preserves supported original image bytes, avoiding a second lossy compression or unnecessary shrink.
+ if(s.quality==="high"&&s.theme!=="Ink Saver"&&nw*nh<=50000000&&blob.size<=32*1024*1024){const type=await sourcePhotoType(blob);if(type)return {data:await blobDataURL(blob,type),width:nw,height:nh}}
+
  // Limit width, not length, to preserve tall charts and photographs.
- const limit=({high:2200,balanced:1500,small:900})[s.quality]||1500;
+ const limit=({high:3600,balanced:1500,small:900})[s.quality]||1500;
  const ratio=Math.min(1,limit/nw,16384/Math.max(nw,nh),Math.sqrt(10000000/(nw*nh)));
  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(nw*ratio));c.height=Math.max(1,Math.round(nh*ratio));
  try{const ctx=c.getContext("2d");if(!ctx)throw new Error("Image canvas unavailable");
  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);if(s.theme==="Ink Saver")ctx.filter="grayscale(1)";ctx.drawImage(im,0,0,c.width,c.height);
- const data=c.toDataURL("image/jpeg",s.quality==="small"?.65:s.quality==="balanced"?.84:.94);
+ const data=c.toDataURL("image/jpeg",s.quality==="small"?.65:s.quality==="balanced"?.84:.97);
  if(!data.startsWith("data:image/jpeg;base64,"))throw new Error("Image canvas limit");return {data,width:c.width,height:c.height}
  }finally{c.width=c.height=1}
  }finally{URL.revokeObjectURL(obj)}
 }
-const photoCache=new Map();
+const photoCache=new Map(),photoCacheSizes=new Map();
+function trimPhotoCache(){let size=[...photoCacheSizes.values()].reduce((a,b)=>a+b,0);while(photoCache.size>12||size>48*1024*1024){const key=photoCache.keys().next().value;if(key===undefined)break;size-=photoCacheSizes.get(key)||0;photoCacheSizes.delete(key);photoCache.delete(key)}}
 export async function imageData(img,s){
- const urls=imageSources(img,"");if(!urls.length)throw new Error("Image unavailable");
+ const sources=imageSources(img,"");if(!sources.length)throw new Error("Image unavailable");
+ const urls=s.quality==="high"?[...new Set([...sources.map(substackOriginal).filter(Boolean),...sources])]:sources;
  const key=JSON.stringify([urls,s.quality,s.theme==="Ink Saver",!!s.allowImageRelay]);
  if(photoCache.has(key))return photoCache.get(key);
  const task=(async()=>{
@@ -288,15 +303,14 @@ export async function imageData(img,s){
   for(const url of urls.slice(0,5)){try{return await decodePhoto(await fetchPhoto(url),s)}catch(e){if([401,402,403].includes(e.status))blocked.add(url)}}
   if(s.allowImageRelay){
    for(const url of [...new Set(urls.map(publicImageURL).filter(Boolean))].filter(u=>!blocked.has(u)).slice(0,3)){
-    try{return await decodePhoto(await fetchPhoto("https://wsrv.nl/?url="+encodeURIComponent(url)+"&output=jpg",12000),s)}catch{}
+    try{return await decodePhoto(await fetchPhoto("https://wsrv.nl/?url="+encodeURIComponent(url)+"&output=jpg&q="+(s.quality==="high"?95:s.quality==="small"?70:85),12000),s)}catch{}
    }
   }
   throw new Error("Image unavailable");
  })();
  photoCache.set(key,task);
- task.catch(()=>{if(photoCache.get(key)===task)photoCache.delete(key)});
- // Bound retained decoded photos, including pending conversions.
- while(photoCache.size>20)photoCache.delete(photoCache.keys().next().value);
+ task.then(d=>{if(photoCache.get(key)===task){photoCacheSizes.set(key,d.data.length);trimPhotoCache()}},()=>{if(photoCache.get(key)===task){photoCache.delete(key);photoCacheSizes.delete(key)}});
+ trimPhotoCache();
  return task
 }
 function directPreview(img){
