@@ -2,3 +2,5 @@
 #previewStatus{font-size:12px;color:var(--muted)}#qualityValue{float:right;font-variant-numeric:tabular-nums}input[type=range]{padding:4px 0!important;accent-color:#b88c20;cursor:pointer}#updatePreview.primary,#applyPreview.primary{background:var(--accent);color:#27231a}#pdfOptions .hint,#rasterOptions .hint{font-size:12px;line-height:1.45} @media(max-width:760px){#previewStatus{flex-basis:100%}#serifChoice{min-width:0}}
 
 @media print{#document{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+#document img.long-image,.folio-doc img.long-image{max-width:var(--imagewidth,82%);height:auto;max-height:none}#document .image-unavailable,.folio-doc .image-unavailable{font-size:.8em;color:inherit;opacity:.7;text-align:center}
