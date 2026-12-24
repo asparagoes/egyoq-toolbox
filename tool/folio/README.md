@@ -9,6 +9,7 @@ A lightweight, static article converter for egyoq-toolbox. No build step or back
 - Export individual documents, a ZIP archive or a merged collection. Print uses the currently previewed document.
 
 ## Implementation
+- `jpeg-stream.js`: bounded-memory JPEG scan encoder adapted from jpeg-js 0.4.4 under BSD-3-Clause (license and notices included in source).
 - `index.html`: accessible interface
 - `styles.css`: responsive interface and document styling
 - `core.js`: sanitized extraction, document model, references and image processing
@@ -22,13 +23,13 @@ Dependencies load on demand from version-pinned jsDelivr URLs. Article data is p
 - Missing remote images are replaced with labeled placeholders and reported.
 - PDF and preview support Source Serif 4, Lora, EB Garamond, Libre Baskerville, Noto Serif and Crimson Pro; sans-serif supports Roboto, Inter, Manrope, Source Sans 3, Open Sans, Atkinson Hyperlegible, Lato and Noto Sans. Each category remembers its own selected font. The selected open-source font is fetched on demand. DOCX specifies the same font name but Word may substitute a font if it is not installed. Themes approximate their appearance across different formats.
 - Vancouver-style references use available anchor text and URL metadata, not automatically verified author/title records.
-- Continuous PDF uses actual automatic page height, scaled uniformly only if necessary for the PDF coordinate limit. Continuous PNG/JPEG exports are one image, never segmented ZIPs. PNG can stream internal strips losslessly; JPEG reduces resolution when needed to fit browser limits. Paginated exports contain one image per page. Multiple separate file downloads are packaged into ZIP to avoid browser blocking.
+- Continuous PDF uses actual automatic page height, scaled uniformly only if necessary for the PDF coordinate limit. Continuous PNG/JPEG exports are one image, never segmented ZIPs. PNG can stream internal strips losslessly; JPEG uses a streaming 4:4:4 encoder and reduces resolution only for the JPEG dimension limit or extreme output sizes. Paginated exports contain one image per page. Multiple separate file downloads are packaged into ZIP to avoid browser blocking.
 - Custom CSS/font uploads and full offline dependencies are not included.
 - Browser rendering and format interoperability need end-to-end verification on Safari and Chrome.
 
 ## Preview and raster settings
 
-After adjusting document settings, click **Update preview**. Export and Print always use the latest settings, even if the preview has not been manually refreshed. JPEG quality (10–100%) and raster DPI (96, 144, 192, 300) are saved in preferences and profiles. PNG uses lossless compression. Flatten PDF is off by default: ordinary PDFs contain selectable text and links. Turning it on rasterizes the typeset PDF into page images, retaining page sizes but removing searchable/selectable text and interactive links. Canvas limits can reduce effective resolution; continuous downloads stay merged. Public photos are recovered using responsive/lazy source variants and an optional image relay; unavailable photos remain labeled and reported. Libraries and fonts are loaded on demand over the network.
+After adjusting document settings, click **Update preview**. Export and Print always use the latest settings, even if the preview has not been manually refreshed. JPEG quality (10–100%) and raster DPI (96, 144, 192, 300, 450, 600) are saved in preferences and profiles. PNG uses lossless compression. Flatten PDF is off by default: ordinary PDFs contain selectable text and links. Turning it on rasterizes the typeset PDF into page images, retaining page sizes but removing searchable/selectable text and interactive links. Continuous JPEG and PNG are encoded as a single image from bounded raster strips; no full-page canvas is allocated. PNG and JPEG include actual DPI metadata. The selected paper width is restored for rasterizing a long PDF that had to be scaled to fit PDF coordinate limits. Very extreme dimensions can still limit resolution; use PNG or text PDF for extra-long pages. Flattened PDF defaults to lossless PNG tiles for text clarity, with JPEG compression optional. High photo quality retains native PNG/JPEG bytes when supported to avoid re-compression and downsampling. Public photos are recovered using responsive/lazy source variants and an optional image relay; unavailable photos remain labeled and reported. Libraries and fonts are loaded on demand over the network.
 
 ## Supported article websites
 
