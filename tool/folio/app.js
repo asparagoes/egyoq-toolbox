@@ -1,5 +1,5 @@
-import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont,themeCSS,embedImages,imageShape} from "./core.js?v=20261224-photos1";
-import {convert,zipLib} from "./export.js?v=20261224-photos1";
+import {defaults,formats,ext,page,element,extract,fromURL,fromFile,purify,documentFor,applyStyle,filename,download,safeURL,ensureFont,themeCSS,embedImages,imageShape} from "./core.js?v=20261224-hd2";
+import {convert,zipLib} from "./export.js?v=20261224-hd2";
 const $=id=>document.getElementById(id),key="folio.preferences.v1";
 const clone=v=>JSON.parse(JSON.stringify(v));
 function read(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch{return {}}}
@@ -16,6 +16,7 @@ function updateSettings(refresh=true){for(const e of document.querySelectorAll("
  $("sansChoice").hidden=s.family!=="sans";
  $("qualityValue").textContent=s.jpegQuality+"%";
  $("pdfOptions").hidden=!(s.format==="PDF"||s.format==="ZIP");
+ $("flattenEncodingChoice").hidden=!(s.flatten&&(s.format==="PDF"||s.format==="ZIP"));
  $("rasterOptions").hidden=!(["PNG","JPEG","ZIP"].includes(s.format)||(s.format==="PDF"&&s.flatten));
  if(refresh)render();else if(items[selected]){previewRevision++;$("previewStatus").textContent="Settings changed";$("updatePreview").classList.add("primary");$("applyPreview").classList.add("primary")}
 }
